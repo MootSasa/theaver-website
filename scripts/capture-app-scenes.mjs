@@ -318,9 +318,9 @@ async function sliceHeroPanesIfNeeded({ force = false } = {}) {
   }
 }
 
-async function assertEncodedFile(filePath, expectedWidth, expectedHeight) {
+async function assertEncodedFile(filePath, expectedWidth, expectedHeight, minBytes = 1024) {
   const stat = await fs.stat(filePath);
-  if (stat.size <= 1024) {
+  if (stat.size <= minBytes) {
     throw new Error(`Encoded file too small (${stat.size} bytes): ${filePath}`);
   }
   const meta = await sharp(filePath).metadata();
@@ -329,6 +329,39 @@ async function assertEncodedFile(filePath, expectedWidth, expectedHeight) {
       `Dimension mismatch for ${filePath}: got ${meta.width}x${meta.height}, expected ${expectedWidth}x${expectedHeight}`,
     );
   }
+}
+
+async function exportResizerAssets() {
+  const resizerDir = path.join(publicScreenshotsDir, 'resizer-assets');
+  await fs.mkdir(resizerDir, { recursive: true });
+
+  const specs = [
+    ['avatars/artem.png', 'artem.webp', 96, 96, 86],
+    ['avatars/kira.png', 'kira.webp', 96, 96, 86],
+    ['avatars/group-weekend.png', 'group-weekend.webp', 96, 96, 86],
+    ['avatars/bot-pulse.png', 'bot-pulse.webp', 96, 96, 86],
+    ['avatars/sofa.png', 'sofa.webp', 96, 96, 86],
+    ['avatars/channel-vinyl.png', 'channel-vinyl.webp', 96, 96, 86],
+    ['avatars/maksim.png', 'maksim.webp', 96, 96, 86],
+    ['avatars/lena.png', 'lena.webp', 96, 96, 86],
+    ['avatars/danil.png', 'danil.webp', 96, 96, 86],
+    ['avatars/kira.png', 'kira-lg.webp', 200, 200, 88],
+    ['media/chat-rooftop-sunset.png', 'rooftop-sunset.webp', 640, 427, 86],
+    ['media/profile-media-2.png', 'profile-media-2.webp', 240, 240, 84],
+    ['media/profile-media-3.png', 'profile-media-3.webp', 240, 240, 84],
+  ];
+
+  for (const [srcRel, dstName, width, height, quality] of specs) {
+    const srcPath = path.join(sceneAssetsDir, srcRel);
+    const dstPath = path.join(resizerDir, dstName);
+    await sharp(srcPath)
+      .resize(width, height, { fit: 'cover', kernel: sharp.kernel.lanczos3 })
+      .webp({ quality })
+      .toFile(dstPath);
+    await assertEncodedFile(dstPath, width, height, 512);
+  }
+
+  console.log(`[OK] Exported and verified ${specs.length} fluid pane-resizer assets.`);
 }
 
 async function main() {
@@ -360,6 +393,7 @@ async function main() {
   }
 
   await sliceHeroPanesIfNeeded({ force: !skipFlutter });
+  await exportResizerAssets();
 
   let validatedCount = 0;
 

@@ -8,8 +8,9 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const isRu = locale === 'ru';
 
-const c = locale === 'ru'
+const c = isRu
   ? {
       hint: 'Потяни перегородку или нажми ← → с клавиатуры',
       presets: [
@@ -22,6 +23,19 @@ const c = locale === 'ru'
       paneChats: 'Чаты',
       paneDialog: 'Диалог',
       paneInspector: 'Профиль',
+      kiraName: 'Кира Волкова',
+      kiraFirst: 'Кира',
+      online: 'в сети',
+      today: 'Сегодня',
+      quoteText: 'не забудь плёнку для камеры ✨',
+      replyText: 'Уже в лифте, захватил две катушки Kodak Gold!',
+      photoCaption: 'Смотри какой свет сейчас над городом!',
+      latestText: 'Круто, заняли столик у края крыши 🙌',
+      messagePlaceholder: 'Сообщение',
+      usernameLabel: 'имя пользователя',
+      bioLabel: 'о себе',
+      bioText: 'снимаю на плёнку • винил и крыши по пятницам ✨',
+      mediaTab: 'Медиа',
     }
   : {
       hint: 'Drag either divider or use ← → arrow keys',
@@ -35,7 +49,316 @@ const c = locale === 'ru'
       paneChats: 'Chats',
       paneDialog: 'Conversation',
       paneInspector: 'Profile',
+      kiraName: 'Kira Volkova',
+      kiraFirst: 'Kira',
+      online: 'online',
+      today: 'Today',
+      quoteText: 'don’t forget extra 35mm film ✨',
+      replyText: 'On my way up — grabbed two rolls of Kodak Gold!',
+      photoCaption: 'Look at this skyline glow right now!',
+      latestText: 'Awesome, saved us a table by the railing 🙌',
+      messagePlaceholder: 'Message',
+      usernameLabel: 'username',
+      bioLabel: 'bio',
+      bioText: '35mm film • vinyl nights & friday rooftops ✨',
+      mediaTab: 'Media',
     };
+
+const chatRows = isRu
+  ? [
+      {
+        name: 'Избранное',
+        avatar: '/screenshots/resizer-assets/artem.webp',
+        preview: 'Билеты на крышу и винил 🎵',
+        time: '13:30',
+        pin: true,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Кира Волкова',
+        avatar: '/screenshots/resizer-assets/kira.webp',
+        preview: 'Круто, заняли столик у края крыши 🙌',
+        time: '18:42',
+        pin: true,
+        unread: 0,
+        online: true,
+        activeCall: false,
+        selected: true,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Крыша и винил',
+        avatar: '/screenshots/resizer-assets/group-weekend.webp',
+        preview: 'Беру проектор и акустику',
+        time: '18:39',
+        pin: true,
+        unread: 3,
+        online: false,
+        activeCall: true,
+        selected: false,
+        group: true,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: 'Максим',
+      },
+      {
+        name: 'Pulse Events',
+        avatar: '/screenshots/resizer-assets/bot-pulse.webp',
+        preview: 'Опрос «Суббота на крыше» обновлён: 5/6',
+        time: '18:25',
+        pin: false,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: true,
+        verified: true,
+        sender: '',
+      },
+      {
+        name: 'Софа Ларина',
+        avatar: '/screenshots/resizer-assets/sofa.webp',
+        preview: 'Голосовое сообщение',
+        time: '18:18',
+        pin: false,
+        unread: 1,
+        online: true,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Ночной винил',
+        avatar: '/screenshots/resizer-assets/channel-vinyl.webp',
+        preview: 'Новый микс на 128 BPM уже в ленте',
+        time: '17:50',
+        pin: false,
+        unread: 4,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: true,
+        bot: false,
+        verified: true,
+        sender: '',
+      },
+      {
+        name: 'Макс Чернов',
+        avatar: '/screenshots/resizer-assets/maksim.webp',
+        preview: 'Подтвердил бронь, буду к восьми',
+        time: '17:15',
+        pin: false,
+        unread: 0,
+        online: true,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Лена Морозова',
+        avatar: '/screenshots/resizer-assets/lena.webp',
+        preview: 'Скинула исходники в общие фото 📸',
+        time: '15:40',
+        pin: false,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Данил Орлов',
+        avatar: '/screenshots/resizer-assets/danil.webp',
+        preview: 'Глянем новый геймплей в 1080p60?',
+        time: '14:05',
+        pin: false,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+    ]
+  : [
+      {
+        name: 'Saved Messages',
+        avatar: '/screenshots/resizer-assets/artem.webp',
+        preview: 'Rooftop passes & vinyl list 🎵',
+        time: '13:30',
+        pin: true,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Kira Volkova',
+        avatar: '/screenshots/resizer-assets/kira.webp',
+        preview: 'Awesome, saved us a table by the railing 🙌',
+        time: '18:42',
+        pin: true,
+        unread: 0,
+        online: true,
+        activeCall: false,
+        selected: true,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Weekend Rooftop',
+        avatar: '/screenshots/resizer-assets/group-weekend.webp',
+        preview: 'Bringing projector + speakers',
+        time: '18:39',
+        pin: true,
+        unread: 3,
+        online: false,
+        activeCall: true,
+        selected: false,
+        group: true,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: 'Maksim',
+      },
+      {
+        name: 'Pulse Events',
+        avatar: '/screenshots/resizer-assets/bot-pulse.webp',
+        preview: 'Poll "Rooftop Saturday" updated: 5 of 6',
+        time: '18:25',
+        pin: false,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: true,
+        verified: true,
+        sender: '',
+      },
+      {
+        name: 'Sofa Larina',
+        avatar: '/screenshots/resizer-assets/sofa.webp',
+        preview: 'Voice message',
+        time: '18:18',
+        pin: false,
+        unread: 1,
+        online: true,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Midnight Vinyl',
+        avatar: '/screenshots/resizer-assets/channel-vinyl.webp',
+        preview: 'Fresh late-night 128 BPM crate dig',
+        time: '17:50',
+        pin: false,
+        unread: 4,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: true,
+        bot: false,
+        verified: true,
+        sender: '',
+      },
+      {
+        name: 'Maks Chernov',
+        avatar: '/screenshots/resizer-assets/maksim.webp',
+        preview: 'Confirmed booking, arriving at 8',
+        time: '17:15',
+        pin: false,
+        unread: 0,
+        online: true,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Lena Morozova',
+        avatar: '/screenshots/resizer-assets/lena.webp',
+        preview: 'Sent raw film scans to shared media 📸',
+        time: '15:40',
+        pin: false,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+      {
+        name: 'Danil Orlov',
+        avatar: '/screenshots/resizer-assets/danil.webp',
+        preview: 'Up for a 1080p60 co-op stream?',
+        time: '14:05',
+        pin: false,
+        unread: 0,
+        online: false,
+        activeCall: false,
+        selected: false,
+        group: false,
+        channel: false,
+        bot: false,
+        verified: false,
+        sender: '',
+      },
+    ];
+
+const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11, 20, 26, 24, 15, 13, 19, 14, 9];
 ---
 
 <div
@@ -87,24 +410,123 @@ const c = locale === 'ru'
       </div>
     </div>
 
-    <div class="relative flex h-[430px] w-full select-none items-stretch overflow-hidden lg:h-[500px]">
-      <div
-        class="h-full shrink-0 overflow-hidden bg-[var(--bg-deep)]"
-        style="width: var(--pane-left);"
-        data-pane-col="left"
-      >
-        <div class="h-full w-full [&>div]:h-full [&_picture]:h-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-top">
-          <ScreenshotFrame
-            name="hero-pane-chats"
-            locale={locale}
-            alt={c.paneChats}
-            width={320}
-            height={750}
-            framed={false}
-          />
+    <div class="pr-workspace flex h-[520px] w-full select-none items-stretch lg:h-[560px]">
+      <!-- Pane 1: MainScreen (Chat List) -->
+      <div class="pr-pane pr-pane-left" data-pane-col="left">
+        <div class="pr-floating-top pr-floating-top-left">
+          <span class="pr-left-spacer" aria-hidden="true"></span>
+          <div class="pr-glass-pill pr-brand-pill">Theaver</div>
+          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5.5" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="12" cy="18.5" r="1.7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="pr-chat-list">
+          {chatRows.map((row) => (
+            <div class:list={['pr-chat-row', row.selected && 'is-selected']}>
+              <div class:list={['pr-row-avatar-wrap', row.activeCall && 'has-active-call']}>
+                <img
+                  src={row.avatar}
+                  alt={row.name}
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  decoding="async"
+                  class="pr-row-avatar"
+                />
+                {row.online && <span class="pr-online-dot" aria-hidden="true"></span>}
+                {row.activeCall && (
+                  <span class="pr-call-badge" aria-hidden="true">
+                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+                      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    </svg>
+                  </span>
+                )}
+              </div>
+
+              <div class="pr-row-body">
+                <div class="pr-row-top">
+                  <div class="pr-row-title-wrap">
+                    {row.pin && (
+                      <svg class:list={['pr-inline-icon', row.activeCall && 'is-accent']} width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 17v5" />
+                        <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                      </svg>
+                    )}
+                    {row.group && (
+                      <svg class="pr-inline-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    )}
+                    {row.channel && (
+                      <svg class="pr-inline-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m3 11 18-5v12L3 14v-3z" />
+                        <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                      </svg>
+                    )}
+                    <span class="pr-row-title">{row.name}</span>
+                    {row.verified && (
+                      <svg class="pr-verified-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5" stroke="#0f86d0" stroke-width="1.9" />
+                        <path d="M8.4 12.4l2.4 2.3 4.8-5.2" stroke="#0f86d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    )}
+                    {row.bot && <span class="pr-bot-chip">BOT</span>}
+                  </div>
+                  <span class:list={['pr-row-time', row.unread > 0 && 'is-accent']}>{row.time}</span>
+                </div>
+
+                <div class="pr-row-bottom">
+                  <div class="pr-row-preview">
+                    {row.sender && <span class="pr-sender">{row.sender}: </span>}
+                    {row.preview}
+                  </div>
+                  {row.unread > 0 && <span class="pr-unread-pill">{row.unread}</span>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="pr-floating-bottom-left">
+          <div class="pr-glass-pill pr-dock-pill" aria-hidden="true">
+            <span class="pr-dock-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </span>
+            <span class="pr-dock-btn is-active">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <path d="M8 10h8M8 13.5h5" />
+              </svg>
+              <span class="pr-dock-badge">8</span>
+            </span>
+            <span class="pr-dock-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </span>
+          </div>
+          <div class="pr-glass-circle pr-dock-plus" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </div>
         </div>
       </div>
 
+      <!-- Left Drag Handle -->
       <button
         type="button"
         role="separator"
@@ -115,24 +537,162 @@ const c = locale === 'ru'
         aria-valuenow="27"
         tabindex="0"
         data-resizer-handle="left"
-        class="group relative z-10 flex w-3 shrink-0 cursor-col-resize items-center justify-center border-x border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:z-20 focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent)]"
+        class="group relative z-20 flex w-3 shrink-0 cursor-col-resize items-center justify-center border-x border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:z-30 focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent)]"
       >
         <Icon name="grip-vertical" size={14} />
       </button>
 
-      <div class="h-full min-w-0 flex-1 overflow-hidden bg-[var(--bg-deep)]">
-        <div class="h-full w-full [&>div]:h-full [&_picture]:h-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-top">
-          <ScreenshotFrame
-            name="hero-pane-dialog"
-            locale={locale}
-            alt={c.paneDialog}
-            width={580}
-            height={750}
-            framed={false}
-          />
+      <!-- Pane 2: PrivateChatScreen (Conversation with Kira) -->
+      <div class="pr-pane pr-pane-center" data-pane-col="center">
+        <div class="pr-chat-wallpaper" aria-hidden="true"></div>
+
+        <div class="pr-floating-top pr-floating-top-center">
+          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </div>
+
+          <div class="pr-glass-pill pr-peer-pill">
+            <img
+              src="/screenshots/resizer-assets/kira.webp"
+              alt={c.kiraName}
+              width="28"
+              height="28"
+              loading="lazy"
+              decoding="async"
+              class="pr-peer-avatar"
+            />
+            <div class="pr-peer-meta">
+              <div class="pr-peer-name">{c.kiraName}</div>
+              <div class="pr-peer-status">{c.online}</div>
+            </div>
+          </div>
+
+          <div class="pr-glass-pill pr-actions-pill" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .58 3.6 1 1 0 0 1-.25 1l-2.23 2.2z" />
+            </svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5.5" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="12" cy="18.5" r="1.7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="pr-messages-area">
+          <div class="pr-date-row">
+            <span class="pr-date-pill">{c.today}</span>
+          </div>
+
+          <!-- Msg 1: Outgoing Quote Reply -->
+          <div class="pr-bubble pr-bubble-out pr-bubble-quote-wrap">
+            <div class="pr-quote-box">
+              <div class="pr-quote-header">
+                <span class="pr-quote-author">{c.kiraFirst}</span>
+                <span class="pr-quote-marks" aria-hidden="true">❞</span>
+              </div>
+              <div class="pr-quote-body">{c.quoteText}</div>
+            </div>
+            <div class="pr-bubble-line">
+              <span class="pr-bubble-text">{c.replyText}</span>
+              <span class="pr-msg-meta">
+                18:33
+                <svg width="12" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1.5 6.5l3 3 6-7" />
+                  <path d="M5.5 6.5l3 3 6-7" />
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Msg 2: Incoming Rooftop Photo + Reactions -->
+          <div class="pr-media-cluster">
+            <div class="pr-bubble pr-bubble-in pr-bubble-media">
+              <img
+                src="/screenshots/resizer-assets/rooftop-sunset.webp"
+                alt={c.photoCaption}
+                width="640"
+                height="427"
+                loading="lazy"
+                decoding="async"
+                class="pr-chat-photo"
+              />
+              <div class="pr-photo-caption">{c.photoCaption}</div>
+              <div class="pr-msg-time-solo">18:38</div>
+            </div>
+            <div class="pr-reactions-row" aria-hidden="true">
+              <span class="pr-reaction-chip is-mine">🔥 <span>2</span></span>
+              <span class="pr-reaction-chip">❤️</span>
+            </div>
+          </div>
+
+          <!-- Msg 3: Outgoing Voice Note -->
+          <div class="pr-bubble pr-bubble-out pr-bubble-voice">
+            <span class="pr-voice-play" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="7,4 20,12 7,20" />
+              </svg>
+            </span>
+            <div class="pr-voice-content">
+              <svg class="pr-voice-wave" viewBox="0 0 124 28" preserveAspectRatio="none" aria-hidden="true">
+                {voiceBars.map((h, i) => (
+                  <rect
+                    x={i * 5.2}
+                    y={(28 - h) / 2}
+                    width="2.6"
+                    height={h}
+                    rx="1.3"
+                    fill="currentColor"
+                  />
+                ))}
+              </svg>
+              <div class="pr-voice-foot">
+                <span>0:14</span>
+                <span class="pr-msg-meta">
+                  18:40
+                  <svg width="12" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1.5 6.5l3 3 6-7" />
+                    <path d="M5.5 6.5l3 3 6-7" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Msg 4: Incoming Latest Text -->
+          <div class="pr-bubble pr-bubble-in pr-bubble-text-wrap">
+            <div class="pr-bubble-line">
+              <span class="pr-bubble-text">{c.latestText}</span>
+              <span class="pr-msg-meta is-in">18:42</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pr-floating-bottom-center">
+          <div class="pr-glass-pill pr-input-bar" aria-hidden="true">
+            <svg class="pr-input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8" />
+              <circle cx="9.2" cy="10" r="0.9" fill="currentColor" stroke="none" />
+              <circle cx="14.8" cy="10" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
+            <span class="pr-input-placeholder">{c.messagePlaceholder}</span>
+            <svg class="pr-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+            </svg>
+            <span class="pr-mic-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" />
+                <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M9 21h6" />
+              </svg>
+            </span>
+          </div>
         </div>
       </div>
 
+      <!-- Right Drag Handle -->
       <button
         type="button"
         role="separator"
@@ -143,25 +703,123 @@ const c = locale === 'ru'
         aria-valuenow="25"
         tabindex="0"
         data-resizer-handle="right"
-        class="group relative z-10 flex w-3 shrink-0 cursor-col-resize items-center justify-center border-x border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:z-20 focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent)]"
+        class="group relative z-20 flex w-3 shrink-0 cursor-col-resize items-center justify-center border-x border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:z-30 focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent)]"
       >
         <Icon name="grip-vertical" size={14} />
       </button>
 
-      <div
-        class="h-full shrink-0 overflow-hidden bg-[var(--bg-deep)]"
-        style="width: var(--pane-right);"
-        data-pane-col="right"
-      >
-        <div class="h-full w-full [&>div]:h-full [&_picture]:h-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover [&_img]:object-top">
-          <ScreenshotFrame
-            name="hero-pane-inspector"
-            locale={locale}
-            alt={c.paneInspector}
-            width={300}
-            height={750}
-            framed={false}
+      <!-- Pane 3: UserProfileScreen (Profile Inspector) -->
+      <div class="pr-pane pr-pane-right" data-pane-col="right">
+        <div class="pr-floating-top pr-floating-top-right">
+          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </div>
+          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5.5" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="12" cy="18.5" r="1.7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="pr-profile-body">
+          <img
+            src="/screenshots/resizer-assets/kira-lg.webp"
+            alt={c.kiraName}
+            width="80"
+            height="80"
+            loading="lazy"
+            decoding="async"
+            class="pr-profile-avatar"
           />
+
+          <div class="pr-profile-name">{c.kiraName}</div>
+          <div class="pr-profile-status">{c.online}</div>
+
+          <div class="pr-profile-actions" aria-hidden="true">
+            <span class="pr-action-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+            <span class="pr-action-circle">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+              </svg>
+            </span>
+            <span class="pr-action-circle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="6" width="13.5" height="12" rx="2.5" />
+                <path d="m16 10 5-3v10l-5-3z" />
+              </svg>
+            </span>
+            <span class="pr-action-circle">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+              </svg>
+            </span>
+          </div>
+
+          <div class="pr-info-card">
+            <div class="pr-info-username-row">
+              <div class="pr-info-text-col">
+                <div class="pr-info-label">{c.usernameLabel}</div>
+                <div class="pr-info-value">@kira_wave</div>
+              </div>
+              <svg class="pr-qr-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path d="M14 14h3v3h-3zM20 14v3M14 20h7M20 17h1" />
+              </svg>
+            </div>
+            <div class="pr-info-divider"></div>
+            <div class="pr-info-bio-block">
+              <div class="pr-info-label">{c.bioLabel}</div>
+              <div class="pr-info-bio">{c.bioText}</div>
+            </div>
+          </div>
+
+          <div class="pr-glass-pill pr-media-pill" aria-hidden="true">
+            <span>{c.mediaTab}</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+
+          <div class="pr-media-grid">
+            <img
+              src="/screenshots/resizer-assets/rooftop-sunset.webp"
+              alt={c.mediaTab}
+              width="240"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              class="pr-media-tile"
+            />
+            <img
+              src="/screenshots/resizer-assets/profile-media-2.webp"
+              alt={c.mediaTab}
+              width="240"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              class="pr-media-tile"
+            />
+            <img
+              src="/screenshots/resizer-assets/profile-media-3.webp"
+              alt={c.mediaTab}
+              width="240"
+              height="240"
+              loading="lazy"
+              decoding="async"
+              class="pr-media-tile"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -178,6 +836,1073 @@ const c = locale === 'ru'
     />
   </div>
 </div>
+
+<style>
+  .pr-workspace {
+    --pr-sidebar-bg: #f4f6fa;
+    --pr-sidebar-row-selected: rgba(0, 0, 0, 0.045);
+    --pr-chat-bg: #cfe0ee;
+    --pr-text: #1c1d21;
+    --pr-text-muted: #70757d;
+    --pr-glass-bg: rgba(255, 255, 255, 0.78);
+    --pr-glass-border: rgba(0, 0, 0, 0.11);
+    --pr-glass-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    --pr-pill-active: rgba(0, 0, 0, 0.075);
+    --pr-bubble-in: #ffffff;
+    --pr-bubble-out: #0f86d0;
+    --pr-bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    --pr-date-bg: rgba(112, 126, 140, 0.56);
+    --pr-card-bg: rgba(255, 255, 255, 0.85);
+    --pr-hairline: rgba(0, 0, 0, 0.08);
+    --pr-online: #3eb563;
+    --pr-accent: #0f86d0;
+    --pr-wallpaper-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%234b6b88' stroke-opacity='0.14' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='26' r='8'/%3E%3Cellipse cx='28' cy='26' rx='14' ry='4.5' transform='rotate(-22 28 26)'/%3E%3Cpath d='M92 22l5 10 11 1.6-8 7.6 2 10.8-10-5.2-10 5.2 2-10.8-8-7.6 11-1.6z'/%3E%3Cpath d='M25 94v-16l13-3v14'/%3E%3Ccircle cx='22' cy='95' r='3.5'/%3E%3Ccircle cx='35' cy='90' r='3.5'/%3E%3Crect x='84' y='88' width='22' height='15' rx='3'/%3E%3Ccircle cx='95' cy='95.5' r='3.5'/%3E%3Cpath d='M118 48l3 6 6 1-4.5 4.2 1 6.3-5.5-3-5.5 3 1-6.3-4.5-4.2 6-1z'/%3E%3C/svg%3E");
+    font-family: var(--font-sans);
+    color: var(--pr-text);
+    overflow: clip;
+  }
+
+  :global(html[data-theme="dark"]) .pr-workspace {
+    --pr-sidebar-bg: #17181c;
+    --pr-sidebar-row-selected: rgba(255, 255, 255, 0.055);
+    --pr-chat-bg: #141c24;
+    --pr-text: #f3f4f6;
+    --pr-text-muted: #8b919b;
+    --pr-glass-bg: rgba(34, 38, 46, 0.78);
+    --pr-glass-border: rgba(255, 255, 255, 0.14);
+    --pr-glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    --pr-pill-active: rgba(255, 255, 255, 0.10);
+    --pr-bubble-in: #232730;
+    --pr-bubble-out: #0f86d0;
+    --pr-bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+    --pr-date-bg: rgba(20, 24, 30, 0.68);
+    --pr-card-bg: rgba(255, 255, 255, 0.045);
+    --pr-hairline: rgba(255, 255, 255, 0.09);
+    --pr-online: #49c071;
+    --pr-accent: #1896e6;
+    --pr-wallpaper-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%2388a6c4' stroke-opacity='0.09' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='26' r='8'/%3E%3Cellipse cx='28' cy='26' rx='14' ry='4.5' transform='rotate(-22 28 26)'/%3E%3Cpath d='M92 22l5 10 11 1.6-8 7.6 2 10.8-10-5.2-10 5.2 2-10.8-8-7.6 11-1.6z'/%3E%3Cpath d='M25 94v-16l13-3v14'/%3E%3Ccircle cx='22' cy='95' r='3.5'/%3E%3Ccircle cx='35' cy='90' r='3.5'/%3E%3Crect x='84' y='88' width='22' height='15' rx='3'/%3E%3Ccircle cx='95' cy='95.5' r='3.5'/%3E%3Cpath d='M118 48l3 6 6 1-4.5 4.2 1 6.3-5.5-3-5.5 3 1-6.3-4.5-4.2 6-1z'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme="light"])) .pr-workspace {
+      --pr-sidebar-bg: #17181c;
+      --pr-sidebar-row-selected: rgba(255, 255, 255, 0.055);
+      --pr-chat-bg: #141c24;
+      --pr-text: #f3f4f6;
+      --pr-text-muted: #8b919b;
+      --pr-glass-bg: rgba(34, 38, 46, 0.78);
+      --pr-glass-border: rgba(255, 255, 255, 0.14);
+      --pr-glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+      --pr-pill-active: rgba(255, 255, 255, 0.10);
+      --pr-bubble-in: #232730;
+      --pr-bubble-out: #0f86d0;
+      --pr-bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
+      --pr-date-bg: rgba(20, 24, 30, 0.68);
+      --pr-card-bg: rgba(255, 255, 255, 0.045);
+      --pr-hairline: rgba(255, 255, 255, 0.09);
+      --pr-online: #49c071;
+      --pr-accent: #1896e6;
+      --pr-wallpaper-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%2388a6c4' stroke-opacity='0.09' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='26' r='8'/%3E%3Cellipse cx='28' cy='26' rx='14' ry='4.5' transform='rotate(-22 28 26)'/%3E%3Cpath d='M92 22l5 10 11 1.6-8 7.6 2 10.8-10-5.2-10 5.2 2-10.8-8-7.6 11-1.6z'/%3E%3Cpath d='M25 94v-16l13-3v14'/%3E%3Ccircle cx='22' cy='95' r='3.5'/%3E%3Ccircle cx='35' cy='90' r='3.5'/%3E%3Crect x='84' y='88' width='22' height='15' rx='3'/%3E%3Ccircle cx='95' cy='95.5' r='3.5'/%3E%3Cpath d='M118 48l3 6 6 1-4.5 4.2 1 6.3-5.5-3-5.5 3 1-6.3-4.5-4.2 6-1z'/%3E%3C/svg%3E");
+    }
+  }
+
+  .pr-pane {
+    position: relative;
+    height: 100%;
+    overflow: clip;
+  }
+
+  .pr-pane-left {
+    flex: 0 0 var(--pane-left);
+    min-inline-size: 0;
+    container: pane-left / inline-size;
+    background-color: var(--pr-sidebar-bg);
+  }
+
+  .pr-pane-center {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    container: pane-center / inline-size;
+    background-color: var(--pr-chat-bg);
+  }
+
+  .pr-pane-right {
+    flex: 0 0 var(--pane-right);
+    min-inline-size: 0;
+    container: pane-right / inline-size;
+    background-color: var(--pr-sidebar-bg);
+  }
+
+  .pr-glass-pill,
+  .pr-glass-circle {
+    background-color: var(--pr-glass-bg);
+    border: 1px solid var(--pr-glass-border);
+    box-shadow: var(--pr-glass-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--pr-text);
+  }
+
+  .pr-glass-pill {
+    border-radius: 9999px;
+  }
+
+  .pr-glass-circle {
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  .pr-top-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .pr-floating-top {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline: 10px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Left Pane */
+  .pr-floating-top-left {
+    justify-content: space-between;
+  }
+
+  .pr-left-spacer {
+    flex: 0 0 34px;
+    height: 34px;
+  }
+
+  .pr-brand-pill {
+    flex: 1 1 0;
+    max-width: 170px;
+    min-inline-size: 0;
+    height: 34px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .pr-chat-list {
+    display: flex;
+    flex-direction: column;
+    padding: 50px 0 12px;
+    height: 100%;
+    overflow: clip;
+  }
+
+  .pr-chat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6.5px 12px;
+    min-inline-size: 0;
+  }
+
+  .pr-chat-row.is-selected {
+    background-color: var(--pr-sidebar-row-selected);
+  }
+
+  .pr-row-avatar-wrap {
+    position: relative;
+    flex: 0 0 40px;
+    height: 40px;
+    border-radius: 9999px;
+  }
+
+  .pr-row-avatar-wrap.has-active-call {
+    padding: 2px;
+    border: 2px solid var(--pr-accent);
+  }
+
+  .pr-row-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    object-fit: cover;
+  }
+
+  .pr-online-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 9999px;
+    background-color: var(--pr-online);
+    border: 2px solid var(--pr-sidebar-bg);
+  }
+
+  .pr-call-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 9999px;
+    background-color: var(--pr-accent);
+    color: #ffffff;
+    border: 1.5px solid var(--pr-sidebar-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pr-row-body {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pr-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+
+  .pr-row-title-wrap {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pr-inline-icon {
+    display: block;
+    flex: 0 0 auto;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-inline-icon.is-accent {
+    color: var(--pr-accent);
+  }
+
+  .pr-row-title {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .pr-verified-icon {
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  .pr-bot-chip {
+    flex: 0 0 auto;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--pr-accent);
+    background-color: rgba(15, 134, 208, 0.14);
+    border-radius: 4px;
+    padding: 1px 4px;
+    line-height: 1.15;
+  }
+
+  .pr-row-time {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-row-time.is-accent {
+    color: var(--pr-accent);
+    font-weight: 600;
+  }
+
+  .pr-row-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+
+  .pr-row-preview {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-sender {
+    color: var(--pr-accent);
+    font-weight: 600;
+  }
+
+  .pr-unread-pill {
+    flex: 0 0 auto;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background-color: var(--pr-accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pr-floating-bottom-left {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline: 10px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pr-dock-pill {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    height: 44px;
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+
+  .pr-dock-btn {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    height: 36px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-dock-btn.is-active {
+    background-color: var(--pr-pill-active);
+    color: var(--pr-accent);
+  }
+
+  .pr-dock-btn svg {
+    display: block;
+  }
+
+  .pr-dock-badge {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 16px);
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background-color: var(--pr-accent);
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pr-dock-plus {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pr-dock-plus svg {
+    display: block;
+  }
+
+  /* Center Pane */
+  .pr-chat-wallpaper {
+    position: absolute;
+    inset: 0;
+    background-image: var(--pr-wallpaper-svg);
+    background-size: 140px 140px;
+    background-repeat: repeat;
+    pointer-events: none;
+  }
+
+  .pr-floating-top-center {
+    gap: 8px;
+  }
+
+  .pr-peer-pill {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    height: 38px;
+    padding: 3px 12px 3px 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pr-peer-avatar {
+    display: block;
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 9999px;
+    object-fit: cover;
+  }
+
+  .pr-peer-meta {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .pr-peer-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .pr-peer-status {
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--pr-online);
+  }
+
+  .pr-actions-pill {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .pr-actions-pill svg {
+    display: block;
+  }
+
+  .pr-messages-area {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 54px 12px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 7px;
+    overflow: clip;
+  }
+
+  .pr-date-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+
+  .pr-date-pill {
+    padding: 2px 10px;
+    border-radius: 9999px;
+    background-color: var(--pr-date-bg);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .pr-bubble {
+    max-width: min(86%, 350px);
+    box-shadow: var(--pr-bubble-shadow);
+    font-size: 12px;
+    line-height: 1.32;
+  }
+
+  .pr-bubble-out {
+    align-self: flex-end;
+    background-color: var(--pr-bubble-out);
+    color: #ffffff;
+    border-radius: 15px 15px 4px 15px;
+  }
+
+  .pr-bubble-in {
+    align-self: flex-start;
+    background-color: var(--pr-bubble-in);
+    color: var(--pr-text);
+    border-radius: 15px 15px 15px 4px;
+  }
+
+  .pr-bubble-quote-wrap {
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .pr-quote-box {
+    background-color: #f3b5b7;
+    color: #5b181d;
+    border-left: 3px solid #ca3a41;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .pr-quote-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 700;
+  }
+
+  .pr-quote-marks {
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  .pr-quote-body {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pr-bubble-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px 8px;
+  }
+
+  .pr-bubble-text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .pr-msg-meta {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.78);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pr-msg-meta.is-in {
+    color: var(--pr-text-muted);
+  }
+
+  .pr-media-cluster {
+    align-self: flex-start;
+    max-width: min(76%, 248px);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .pr-bubble-media {
+    max-width: 100%;
+    padding: 5px 5px 6px;
+  }
+
+  .pr-chat-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  .pr-photo-caption {
+    padding: 6px 6px 2px;
+    font-size: 12px;
+    line-height: 1.28;
+  }
+
+  .pr-msg-time-solo {
+    padding: 0 6px;
+    font-size: 9.5px;
+    color: var(--pr-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pr-reactions-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pr-reaction-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    background-color: var(--pr-bubble-in);
+    border: 1px solid var(--pr-hairline);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--pr-text);
+  }
+
+  .pr-reaction-chip.is-mine {
+    border-color: rgba(15, 134, 208, 0.55);
+    color: var(--pr-accent);
+  }
+
+  .pr-bubble-voice {
+    max-width: min(82%, 236px);
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pr-voice-play {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    color: var(--pr-bubble-out);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pr-voice-play svg {
+    display: block;
+    margin-left: 1px;
+  }
+
+  .pr-voice-content {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .pr-voice-wave {
+    display: block;
+    width: 100%;
+    height: 22px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .pr-voice-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: rgba(255, 255, 255, 0.8);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pr-bubble-text-wrap {
+    padding: 7px 10px;
+  }
+
+  .pr-floating-bottom-center {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline: 10px;
+    z-index: 10;
+  }
+
+  .pr-input-bar {
+    height: 40px;
+    padding: 0 5px 0 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pr-input-icon {
+    display: block;
+    flex: 0 0 auto;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-input-placeholder {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-mic-btn {
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background-color: var(--pr-accent);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pr-mic-btn svg {
+    display: block;
+  }
+
+  /* Right Pane (Profile Inspector) */
+  .pr-floating-top-right {
+    justify-content: space-between;
+  }
+
+  .pr-profile-body {
+    height: 100%;
+    padding: 50px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    overflow: clip;
+  }
+
+  .pr-profile-avatar {
+    display: block;
+    width: 78px;
+    height: 78px;
+    aspect-ratio: 1 / 1;
+    border-radius: 9999px;
+    object-fit: cover;
+    flex: 0 0 auto;
+  }
+
+  .pr-profile-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pr-profile-status {
+    margin-top: -6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--pr-online);
+  }
+
+  .pr-profile-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+
+  .pr-action-circle {
+    flex: 0 0 36px;
+    height: 36px;
+    aspect-ratio: 1 / 1;
+    border-radius: 9999px;
+    background-color: var(--pr-card-bg);
+    border: 1px solid var(--pr-glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pr-text);
+  }
+
+  .pr-action-circle svg {
+    display: block;
+  }
+
+  .pr-info-card {
+    width: 100%;
+    border-radius: 14px;
+    background-color: var(--pr-card-bg);
+    border: 1px solid var(--pr-hairline);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .pr-info-username-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  .pr-info-text-col {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .pr-info-label {
+    font-size: 10px;
+    line-height: 1.2;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-info-value {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pr-qr-icon {
+    display: block;
+    flex: 0 0 auto;
+    color: var(--pr-accent);
+  }
+
+  .pr-info-divider {
+    height: 1px;
+    background-color: var(--pr-hairline);
+  }
+
+  .pr-info-bio {
+    margin-top: 2px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--pr-text);
+  }
+
+  .pr-media-pill {
+    padding: 4px 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .pr-media-pill svg {
+    display: block;
+  }
+
+  .pr-media-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    border-radius: 10px;
+    overflow: clip;
+  }
+
+  .pr-media-tile {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  /* Container-query adaptations so extreme divider drags never squish or clip UI */
+  @container pane-left (max-width: 225px) {
+    .pr-left-spacer {
+      display: none;
+    }
+
+    .pr-floating-top {
+      inset-inline: 8px;
+      gap: 6px;
+    }
+
+    .pr-chat-row {
+      padding: 6px 8px;
+      gap: 8px;
+    }
+
+    .pr-row-avatar-wrap {
+      flex-basis: 34px;
+      height: 34px;
+    }
+
+    .pr-floating-bottom-left {
+      inset-inline: 8px;
+      gap: 6px;
+    }
+
+    .pr-dock-pill {
+      height: 38px;
+      padding: 3px 4px;
+    }
+
+    .pr-dock-btn {
+      height: 30px;
+    }
+
+    .pr-dock-plus {
+      width: 38px;
+      height: 38px;
+    }
+  }
+
+  @container pane-left (max-width: 175px) {
+    .pr-top-btn,
+    .pr-brand-pill {
+      height: 30px;
+      font-size: 12.5px;
+    }
+
+    .pr-top-btn {
+      width: 30px;
+    }
+
+    .pr-row-time,
+    .pr-bot-chip {
+      display: none;
+    }
+
+    .pr-dock-badge {
+      display: none;
+    }
+  }
+
+  @container pane-center (max-width: 360px) {
+    .pr-messages-area {
+      padding: 50px 9px 56px;
+      gap: 5px;
+    }
+
+    .pr-bubble {
+      max-width: 92%;
+      font-size: 11px;
+      line-height: 1.28;
+    }
+
+    .pr-photo-caption {
+      font-size: 11px;
+    }
+
+    .pr-media-cluster {
+      max-width: 88%;
+    }
+
+    .pr-bubble-voice {
+      max-width: 88%;
+    }
+  }
+
+  @container pane-center (max-width: 280px) {
+    .pr-floating-top-center {
+      gap: 5px;
+      inset-inline: 8px;
+    }
+
+    .pr-top-btn {
+      width: 30px;
+      height: 30px;
+    }
+
+    .pr-peer-pill {
+      height: 34px;
+      padding: 2px 8px 2px 4px;
+      gap: 6px;
+    }
+
+    .pr-peer-avatar {
+      flex-basis: 26px;
+      height: 26px;
+    }
+
+    .pr-actions-pill {
+      height: 30px;
+      padding: 0 8px;
+      gap: 8px;
+    }
+  }
+
+  @container pane-right (max-width: 225px) {
+    .pr-profile-body {
+      padding: 46px 9px 10px;
+      gap: 7px;
+    }
+
+    .pr-profile-avatar {
+      width: 64px;
+      height: 64px;
+    }
+
+    .pr-profile-name {
+      font-size: 14px;
+    }
+
+    .pr-profile-actions {
+      gap: 6px;
+    }
+
+    .pr-action-circle {
+      flex-basis: 31px;
+      height: 31px;
+    }
+
+    .pr-info-card {
+      padding: 7px 9px;
+      gap: 6px;
+    }
+  }
+
+  @container pane-right (max-width: 175px) {
+    .pr-profile-avatar {
+      width: 56px;
+      height: 56px;
+    }
+
+    .pr-profile-actions {
+      gap: 4px;
+    }
+
+    .pr-action-circle {
+      flex-basis: 27px;
+      height: 27px;
+    }
+
+    .pr-action-circle svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .pr-info-bio {
+      font-size: 10.5px;
+    }
+  }
+</style>
 
 <script is:inline>
   (() => {
@@ -197,7 +1922,7 @@ const c = locale === 'ru'
       const labelChats = readout?.textContent?.split(' ')[0] || 'Chats';
       const isRu = document.documentElement.lang === 'ru';
       const lChats = isRu ? 'Чаты' : 'Chats';
-      const lDialog = isRu ? 'Диалог' : 'Chat';
+      const lDialog = isRu ? 'Диалог' : 'Conversation';
       const lProfile = isRu ? 'Профиль' : 'Profile';
 
       function sync(nextLeft, nextRight) {

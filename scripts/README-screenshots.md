@@ -23,6 +23,7 @@ What this single command does:
 3. **Slices hero panes & encodes assets** via `sharp`:
    - Extracts `hero-pane-chats` (`320×750`), `hero-pane-dialog` (`580×750`), and `hero-pane-inspector` (`300×750`) directly from `hero-desktop`.
    - Encodes all 9 scenes × 2 locales × 2 themes × `@1x`/`@2x` × WebP/AVIF (144 localized files + 24 root compatibility files) into `website/public/screenshots/` and verifies dimensions.
+   - Exports 13 cropped WebP assets into `website/public/screenshots/resizer-assets/` for the interactive fluid 3-pane resizer demo (`InteractivePaneResizer.astro`).
 
 ## Re-encode Existing Raw PNGs Only
 
