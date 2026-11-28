@@ -7,7 +7,9 @@
     "dev": "astro dev --port 4321 --host 0.0.0.0",
     "check": "astro check",
     "build": "astro build && npx pagefind --site dist/client",
-    "preview": "HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs"
+    "preview": "HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs",
+    "capture:scenes": "node scripts/capture-app-scenes.mjs",
+    "capture:scenes:encode": "node scripts/capture-app-scenes.mjs --skip-flutter"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
