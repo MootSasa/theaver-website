@@ -10,9 +10,10 @@ const { locale } = Astro.props;
 const copy = {
   en: {
     ariaLabel: 'Interactive stoat peeking out of its burrow',
-    idleHint: 'Move gently to play, or whisk the cursor quickly to startle it',
+    idleHint: 'Move gently to play, lift higher to stretch, or whisk quickly to startle it',
+    periscopeHint: 'Lookout mode — keeping an ear out up high',
     startleHint: 'Whoa! Dived into the burrow — wait a second...',
-    peekHint: 'Peeking out carefully...',
+    peekHint: 'Sniffing around carefully...',
     swatCatch: 'Gotcha! Caught your cursor!',
     swatDodge: 'Too fast — your cursor dodged!',
     pausedHint: 'Motion paused — stoat is chilling on the rim',
@@ -23,9 +24,10 @@ const copy = {
   },
   ru: {
     ariaLabel: 'Интерактивная ласка, выглядывающая из норки',
-    idleHint: 'Подведи курсор поближе, чтобы поиграть — или резко дёрни мышкой',
-    startleHint: 'Ой! Спряталась в норку — сейчас осторожно выглянет...',
-    peekHint: 'Аккуратно выглядывает из норки...',
+    idleHint: 'Подведи курсор, подними повыше или резко дёрни мышкой',
+    periscopeHint: 'Встала столбиком — внимательно осматривается',
+    startleHint: 'Ой! Юркнула в норку — сейчас осторожно выглянет...',
+    peekHint: 'Принюхивается и аккуратно оглядывается...',
     swatCatch: 'Цап! Поймала твой курсор лапкой!',
     swatDodge: 'Не попала — курсор успел увернуться!',
     pausedHint: 'Анимация на паузе — ласка спокойно сидит у края',
@@ -34,6 +36,30 @@ const copy = {
     pauseLabel: 'Пауза',
     resumeLabel: 'Оживить',
   },
+};
+
+// Precomputed resting C1-smooth Bezier contours matching frame 0 of the procedural rig
+const initialSvg = {
+  tailCoat:
+    'M 244.3,214.1 C 247.2,209.0 261.1,211.4 268.8,208.1 C 276.7,204.7 284.9,199.8 291.1,193.9 C 297.2,188.0 302.0,180.3 305.9,172.7 C 309.9,165.2 312.3,152.4 314.8,148.6 C 315.8,147.1 316.8,145.9 317.6,146.1 C 318.3,146.2 318.8,147.7 319.2,149.4 C 320.1,154.1 320.3,168.1 318.1,177.3 C 315.8,187.0 311.2,197.7 304.9,206.1 C 298.4,214.7 288.4,222.6 279.2,227.9 C 270.6,232.9 257.5,240.8 251.7,237.9 C 246.3,235.3 241.5,219.0 244.3,214.1 Z',
+  tailGleam:
+    'M 273.0,215.2 C 274.1,210.8 289.2,205.5 295.4,198.7 C 301.4,192.0 305.8,183.4 309.2,175.3 C 312.4,167.4 312.5,152.9 315.5,150.9 C 316.8,150.0 318.9,150.6 319.8,151.9 C 321.5,154.6 318.6,168.6 315.9,177.0 C 313.0,186.1 308.3,196.1 301.9,203.7 C 295.4,211.4 281.7,223.7 277.1,222.7 C 274.7,222.2 272.4,217.8 273.0,215.2 Z',
+  spineCoat:
+    'M 200.0,260.0 C 193.4,252.9 201.6,234.6 202.5,222.0 C 203.4,209.6 204.5,197.3 205.5,185.0 C 206.5,172.7 207.7,158.9 208.5,148.0 C 209.1,139.4 210.7,131.4 210.0,125.0 C 209.5,120.3 206.8,117.0 206.5,113.0 C 206.2,109.2 208.8,104.7 208.0,101.5 C 207.4,98.9 203.9,97.5 203.5,95.0 C 203.1,92.2 204.6,86.2 206.5,85.5 C 208.5,84.8 212.0,91.1 215.5,91.5 C 219.6,92.0 225.2,86.5 230.0,86.5 C 234.8,86.5 240.4,92.0 244.5,91.5 C 248.0,91.1 251.5,84.8 253.5,85.5 C 255.4,86.2 256.9,92.2 256.5,95.0 C 256.1,97.5 252.6,98.9 252.0,101.5 C 251.2,104.7 253.8,109.2 253.5,113.0 C 253.2,117.0 250.5,120.3 250.0,125.0 C 249.3,131.4 250.9,139.4 251.5,148.0 C 252.3,158.9 253.5,172.7 254.5,185.0 C 255.5,197.3 256.6,209.6 257.5,222.0 C 258.4,234.6 266.6,252.9 260.0,260.0 C 251.7,268.8 208.3,268.8 200.0,260.0 Z',
+  spineBib:
+    'M 211.0,260.0 C 205.0,253.7 212.3,234.6 213.0,222.0 C 213.7,209.6 214.3,197.3 215.0,185.0 C 215.7,172.7 217.0,159.5 217.0,148.0 C 217.0,138.0 216.5,126.3 215.5,120.0 C 215.0,116.7 212.6,114.3 213.5,112.5 C 214.4,110.6 218.3,109.3 221.0,109.0 C 223.8,108.7 227.0,111.0 230.0,111.0 C 233.0,111.0 236.2,108.7 239.0,109.0 C 241.7,109.3 245.6,110.6 246.5,112.5 C 247.4,114.3 245.0,116.7 244.5,120.0 C 243.5,126.3 243.0,138.0 243.0,148.0 C 243.0,159.5 244.3,172.7 245.0,185.0 C 245.7,197.3 246.3,209.6 247.0,222.0 C 247.7,234.6 255.0,253.7 249.0,260.0 C 243.0,266.3 217.0,266.3 211.0,260.0 Z',
+  leftCoat:
+    'M 206.9,147.1 C 199.3,149.2 188.4,171.9 186.1,185.6 C 183.8,199.4 195.0,222.2 193.4,229.7 C 192.7,232.5 189.3,233.4 189.6,235.1 C 190.1,237.1 195.4,240.6 198.5,240.5 C 202.0,240.3 209.0,234.6 209.4,232.0 C 209.7,230.4 207.5,229.9 206.6,227.6 C 204.1,221.2 197.6,200.3 200.3,188.3 C 203.0,176.6 223.9,163.5 222.4,156.5 C 221.4,151.7 211.8,145.7 206.9,147.1 Z',
+  leftCream:
+    'M 194.8,187.3 C 193.3,187.5 198.3,222.6 196.1,229.2 C 195.3,231.7 192.5,232.3 192.8,233.6 C 193.0,235.1 196.8,237.6 198.9,237.5 C 201.4,237.4 206.2,233.4 206.6,231.5 C 206.9,230.2 205.5,229.8 204.8,227.9 C 202.6,221.7 196.2,187.1 194.8,187.3 Z',
+  leftEdge:
+    'M 206.9,147.1 C 199.3,149.2 188.4,171.9 186.1,185.6 C 183.8,199.4 195.0,222.2 193.4,229.7 C 192.7,232.5 189.3,233.4 189.6,235.1 C 190.1,237.1 195.4,240.6 198.5,240.5 C 202.0,240.3 209.0,234.6 209.4,232.0 C 209.7,230.4 207.5,229.9 206.6,227.6 C 204.1,221.2 197.6,200.3 200.3,188.3',
+  rightCoat:
+    'M 253.1,147.1 C 260.7,149.2 271.6,171.9 273.9,185.6 C 276.2,199.4 265.0,222.2 266.6,229.7 C 267.3,232.5 270.7,233.4 270.4,235.1 C 269.9,237.1 264.6,240.6 261.5,240.5 C 258.0,240.3 251.0,234.6 250.6,232.0 C 250.3,230.4 252.5,229.9 253.4,227.6 C 255.9,221.2 262.4,200.3 259.7,188.3 C 257.0,176.6 236.1,163.5 237.6,156.5 C 238.6,151.7 248.2,145.7 253.1,147.1 Z',
+  rightCream:
+    'M 265.2,187.3 C 266.7,187.5 261.7,222.6 263.9,229.2 C 264.7,231.7 267.5,232.3 267.2,233.6 C 267.0,235.1 263.2,237.6 261.1,237.5 C 258.6,237.4 253.8,233.4 253.4,231.5 C 253.1,230.2 254.5,229.8 255.2,227.9 C 257.4,221.7 263.8,187.1 265.2,187.3 Z',
+  rightEdge:
+    'M 253.1,147.1 C 260.7,149.2 271.6,171.9 273.9,185.6 C 276.2,199.4 265.0,222.2 266.6,229.7 C 267.3,232.5 270.7,233.4 270.4,235.1 C 269.9,237.1 264.6,240.6 261.5,240.5 C 258.0,240.3 251.0,234.6 250.6,232.0 C 250.3,230.4 252.5,229.9 253.4,227.6 C 255.9,221.2 262.4,200.3 259.7,188.3',
 };
 
 const initial = copy[locale];
@@ -49,143 +75,118 @@ const initial = copy[locale];
 >
   <svg
     data-burrow-svg
-    viewBox="0 0 460 272"
+    viewBox="0 0 460 284"
     role="img"
     aria-label={initial.ariaLabel}
     class="mx-auto block h-auto w-full max-w-[400px] cursor-pointer select-none overflow-visible touch-manipulation"
   >
     <defs>
       <clipPath id="stoat-burrow-clip">
-        <path d="M 0,0 H 460 V 214 L 322,214 C 322,230 282,238 230,238 C 178,238 138,230 138,214 L 0,214 Z" />
+        <path d="M -40,-60 H 500 V 218 L 324,218 C 324,234 283,242 230,242 C 177,242 136,234 136,218 L -40,218 Z" />
       </clipPath>
     </defs>
 
     <!-- Horizon guides & back burrow lip -->
     <g aria-hidden="true">
-      <path d="M 38,216 H 116" stroke="var(--border-hairline)" stroke-width="1.5" stroke-linecap="round" />
-      <path d="M 344,216 H 422" stroke="var(--border-hairline)" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M 38,220 H 114" stroke="var(--border-hairline)" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M 346,220 H 422" stroke="var(--border-hairline)" stroke-width="1.5" stroke-linecap="round" />
       <ellipse
         cx="230"
-        cy="214"
+        cy="218"
         rx="104"
         ry="27"
         fill="var(--bg-raised)"
         stroke="var(--border-strong)"
         stroke-width="1.5"
       />
-      <ellipse cx="230" cy="214" rx="88" ry="20" fill="#090c12" />
+      <ellipse cx="230" cy="218" rx="88" ry="20" fill="#090c12" />
     </g>
 
-    <!-- Articulated stoat clipped inside burrow floor -->
+    <!-- Seamless procedural stoat clipped cleanly inside burrow floor -->
     <g clip-path="url(#stoat-burrow-clip)">
       <g data-stoat-character>
         <!-- Alert marks above head on rapid mouse motion -->
         <g data-startle-marks opacity="0" style="visibility: hidden;">
-          <path d="M 230,52 L 230,38" stroke="var(--stoat-fx, #ffb37f)" stroke-width="3" stroke-linecap="round" />
-          <path d="M 209,57 L 199,45" stroke="var(--stoat-fx, #ffb37f)" stroke-width="3" stroke-linecap="round" />
-          <path d="M 251,57 L 261,45" stroke="var(--stoat-fx, #ffb37f)" stroke-width="3" stroke-linecap="round" />
+          <path d="M 230,54 L 230,39" stroke="var(--stoat-fx, #ffb37f)" stroke-width="3" stroke-linecap="round" />
+          <path d="M 208,60 L 197,47" stroke="var(--stoat-fx, #ffb37f)" stroke-width="3" stroke-linecap="round" />
+          <path d="M 252,60 L 263,47" stroke="var(--stoat-fx, #ffb37f)" stroke-width="3" stroke-linecap="round" />
         </g>
 
-        <!-- Tail with classic dark ermine tip -->
+        <!-- 5-node wave tail (authentic weasel orange brush + cream highlight, no dark tip) -->
         <g data-stoat-tail>
-          <path
-            d="M 255,228 C 288,220 315,198 318,168 C 320,147 308,136 297,140 C 288,144 291,158 294,169 C 296,184 282,202 256,211 Z"
-            class="stoat-outline"
-            fill="#ffb37f"
-          />
-          <path
-            d="M 262,223 C 287,215 305,197 308,174 C 304,187 288,204 261,213 Z"
-            fill="#f7ecca"
-          />
-          <path
-            d="M 318,167 C 320,147 308,136 297,140 C 290,143 291,152 293,160 C 300,159 310,161 318,167 Z"
-            fill="#002a49"
-          />
+          <path data-tail-coat d={initialSvg.tailCoat} class="stoat-outline" fill="#ffb37f" />
+          <path data-tail-gleam d={initialSvg.tailGleam} fill="#f7ecca" />
         </g>
 
-        <!-- Vertical torso & cream bib -->
+        <!-- Unified C1-smooth spine: lower torso -> chest -> sleek neck -> mustelid skull + low ears -->
         <g data-stoat-torso>
-          <path
-            d="M 192,250 C 192,198 198,156 205,124 C 214,114 246,114 255,124 C 262,156 268,198 268,250 Z"
-            class="stoat-outline"
-            fill="#ffb37f"
-          />
-          <path
-            d="M 206,250 C 207,204 211,164 216,134 C 223,127 237,127 244,134 C 249,164 253,204 254,250 Z"
-            fill="#f7ecca"
-          />
+          <path data-spine-coat d={initialSvg.spineCoat} class="stoat-outline" fill="#ffb37f" />
+          <path data-spine-bib d={initialSvg.spineBib} fill="#f7ecca" />
+        </g>
 
-          <!-- Head, ears, pupils, eyelids & whiskers -->
-          <g data-stoat-head>
-            <g data-ear-left>
-              <circle cx="195" cy="90" r="15.5" class="stoat-outline" fill="#ffb37f" />
-              <circle cx="195" cy="91" r="8.5" fill="#f7ecca" />
-            </g>
-            <g data-ear-right>
-              <circle cx="265" cy="90" r="15.5" class="stoat-outline" fill="#ffb37f" />
-              <circle cx="265" cy="91" r="8.5" fill="#f7ecca" />
-            </g>
+        <!-- Head-local facial features synced to tip node S4 & head rotation -->
+        <g data-stoat-head transform="translate(230 110)">
+          <!-- Low-set soft inner ear fluff -->
+          <g data-ear-left>
+            <path d="M -22.5,-12 C -25.5,-16 -24.5,-21.5 -19.5,-20 C -17.5,-18.5 -18.5,-13.5 -22.5,-12 Z" fill="#f7ecca" />
+          </g>
+          <g data-ear-right>
+            <path d="M 22.5,-12 C 25.5,-16 24.5,-21.5 19.5,-20 C 17.5,-18.5 18.5,-13.5 22.5,-12 Z" fill="#f7ecca" />
+          </g>
 
+          <!-- Subtle almond eye highlights + bright mustelid pupils -->
+          <ellipse cx="-10.5" cy="-4" rx="5.5" ry="5.6" transform="rotate(-7 -10.5 -4)" fill="#f7ecca" />
+          <ellipse cx="10.5" cy="-4" rx="5.5" ry="5.6" transform="rotate(7 10.5 -4)" fill="#f7ecca" />
+
+          <g data-pupils>
+            <ellipse cx="-10.5" cy="-4" rx="4.5" ry="5.0" transform="rotate(-7 -10.5 -4)" fill="#002a49" />
+            <circle cx="-12.0" cy="-5.8" r="1.7" fill="#f7ecca" />
+            <ellipse cx="10.5" cy="-4" rx="4.5" ry="5.0" transform="rotate(7 10.5 -4)" fill="#002a49" />
+            <circle cx="9.0" cy="-5.8" r="1.7" fill="#f7ecca" />
+          </g>
+
+          <!-- Upper eyelids sweeping smoothly downward from -10.5 -->
+          <g data-eyelids transform="scale(1 0)">
+            <path d="M -17,-10.5 C -17,-4 -4,-4 -4,-10.5 Z" fill="#ffb37f" />
+            <path d="M 4,-10.5 C 4,-4 17,-4 17,-10.5 Z" fill="#ffb37f" />
+          </g>
+
+          <!-- Compact triangular dark nose & mustelid muzzle -->
+          <g data-nose>
             <path
-              d="M 190,112 C 188,86 206,72 230,72 C 254,72 272,86 270,112 C 269,132 252,144 230,144 C 208,144 191,132 190,112 Z"
-              class="stoat-outline"
-              fill="#ffb37f"
-            />
-            <path
-              d="M 196,118 C 202,108 216,106 230,106 C 244,106 258,108 264,118 C 260,135 246,144 230,144 C 214,144 200,135 196,118 Z"
-              fill="#f7ecca"
-            />
-
-            <!-- Eye whites subtle backplate + dark ermine pupils -->
-            <ellipse cx="213" cy="106" rx="7.2" ry="7.6" fill="#f7ecca" />
-            <ellipse cx="247" cy="106" rx="7.2" ry="7.6" fill="#f7ecca" />
-
-            <g data-pupils>
-              <ellipse cx="213" cy="106" rx="5.8" ry="6.4" fill="#002a49" />
-              <circle cx="211" cy="103.6" r="2" fill="#f7ecca" />
-              <ellipse cx="247" cy="106" rx="5.8" ry="6.4" fill="#002a49" />
-              <circle cx="245" cy="103.6" r="2" fill="#f7ecca" />
-            </g>
-
-            <!-- Upper eyelids sweeping down from y=98 -->
-            <g data-eyelids>
-              <rect x="204.5" y="98" width="17" height="16" rx="8" fill="#ffb37f" />
-              <rect x="238.5" y="98" width="17" height="16" rx="8" fill="#ffb37f" />
-            </g>
-
-            <!-- Nose & smile -->
-            <path
-              d="M 224,117 C 224,114 236,114 236,117 C 236,121 232,124 230,124 C 228,124 224,121 224,117 Z"
+              d="M -4.2,3 C -4.2,0.5 4.2,0.5 4.2,3 C 4.2,6 1.5,8.2 0,8.2 C -1.5,8.2 -4.2,6 -4.2,3 Z"
               fill="#002a49"
             />
             <path
-              d="M 223,127 Q 226.5,130.5 230,126.5 Q 233.5,130.5 237,127"
+              d="M -5,11.2 Q -2.5,13.8 0,10.8 Q 2.5,13.8 5,11.2"
               fill="none"
               stroke="#002a49"
-              stroke-width="1.8"
+              stroke-width="1.6"
               stroke-linecap="round"
             />
+          </g>
 
-            <!-- Whiskers -->
-            <g data-whiskers stroke="var(--text-muted)" stroke-width="1.4" stroke-linecap="round">
-              <path d="M 194,120 L 171,116" />
-              <path d="M 194,125 L 172,127" />
-              <path d="M 266,120 L 289,116" />
-              <path d="M 266,125 L 288,127" />
-            </g>
+          <!-- Responsive curved whiskers -->
+          <g data-whiskers stroke="var(--text-muted)" stroke-width="1.3" stroke-linecap="round" fill="none">
+            <path data-w-l1 d="M -16.5,5 Q -28,2 -38,3.5" />
+            <path data-w-l2 d="M -17,8 Q -29,8 -40,10.5" />
+            <path data-w-l3 d="M -15.5,10.5 Q -26,13.5 -35,17" />
+            <path data-w-r1 d="M 16.5,5 Q 28,2 38,3.5" />
+            <path data-w-r2 d="M 17,8 Q 29,8 40,10.5" />
+            <path data-w-r3 d="M 15.5,10.5 Q 26,13.5 35,17" />
           </g>
         </g>
       </g>
     </g>
 
-    <!-- Front lip of burrow (unclipped, cleanly seals lower torso seam) -->
+    <!-- Front lip of burrow sealing lower pit edge -->
     <g aria-hidden="true">
       <path
-        d="M 134,214 C 134,230 176,238 230,238 C 284,238 326,230 326,214 C 326,236 284,246 230,246 C 176,246 134,236 134,214 Z"
+        d="M 134,218 C 134,234 176,242 230,242 C 284,242 326,234 326,218 C 326,240 284,250 230,250 C 176,250 134,240 134,218 Z"
         fill="var(--bg-raised)"
       />
       <path
-        d="M 126,214 C 126,233 172,243 230,243 C 288,243 334,233 334,214"
+        d="M 126,218 C 126,237 172,247 230,247 C 288,247 334,237 334,218"
         fill="none"
         stroke="var(--border-strong)"
         stroke-width="2"
@@ -193,62 +194,42 @@ const initial = copy[locale];
       />
     </g>
 
-    <!-- Resting paws over the front burrow rim -->
-    <g data-rim-paw-left>
-      <ellipse cx="188" cy="232" rx="16" ry="10.5" class="stoat-outline" fill="#ffb37f" />
-      <ellipse cx="188" cy="233.5" rx="13" ry="8" fill="#f7ecca" />
-      <path d="M 183,238 V 241 M 192,238 V 241" stroke="#9a4a16" stroke-width="1.4" stroke-linecap="round" />
-    </g>
+    <!-- Unified seamless 2-Bone IK forelimbs (continuous from shoulders onto front rim / swat arc) -->
+    <g data-forelimbs data-swat-arm data-swat-phase="idle">
+      <g data-forelimb-left>
+        <path data-limb-fill d={initialSvg.leftCoat} fill="#ffb37f" />
+        <path data-limb-cream d={initialSvg.leftCream} fill="#f7ecca" />
+        <path data-limb-edge d={initialSvg.leftEdge} class="stoat-limb-stroke" fill="none" />
+        <g data-limb-pads transform="translate(191 236) rotate(8)" opacity="0">
+          <ellipse cx="0" cy="2" rx="4.2" ry="3.2" fill="#9a4a16" />
+          <circle cx="-4.2" cy="-3.5" r="1.7" fill="#9a4a16" />
+          <circle cx="0" cy="-5" r="1.7" fill="#9a4a16" />
+          <circle cx="4.2" cy="-3.5" r="1.7" fill="#9a4a16" />
+          <path d="M -4,-7.5 Q -4.5,-10 -5,-12 M 0,-8.5 V -13 M 4,-7.5 Q 4.5,-10 5,-12" stroke="#002a49" stroke-width="1.4" stroke-linecap="round" fill="none" />
+        </g>
+      </g>
 
-    <g data-rim-paw-right>
-      <ellipse cx="272" cy="232" rx="16" ry="10.5" class="stoat-outline" fill="#ffb37f" />
-      <ellipse cx="272" cy="233.5" rx="13" ry="8" fill="#f7ecca" />
-      <path d="M 268,238 V 241 M 277,238 V 241" stroke="#9a4a16" stroke-width="1.4" stroke-linecap="round" />
-    </g>
-
-    <!-- Foreground playful swat arm + impact FX -->
-    <g data-swat-arm opacity="0" style="visibility: hidden;" aria-hidden="true">
-      <line
-        data-swat-limb-outer
-        x1="254"
-        y1="216"
-        x2="254"
-        y2="216"
-        stroke="#ffb37f"
-        stroke-width="20"
-        stroke-linecap="round"
-      />
-      <line
-        data-swat-limb-inner
-        x1="254"
-        y1="216"
-        x2="254"
-        y2="216"
-        stroke="#f7ecca"
-        stroke-width="9"
-        stroke-linecap="round"
-      />
-      <g data-swat-paw-tip>
-        <circle cx="0" cy="0" r="13.5" fill="#f7ecca" stroke="#ffb37f" stroke-width="3" />
-        <ellipse cx="0" cy="2.5" rx="5.2" ry="4" fill="#9a4a16" />
-        <circle cx="-5.2" cy="-5.2" r="2.2" fill="#9a4a16" />
-        <circle cx="0" cy="-7" r="2.2" fill="#9a4a16" />
-        <circle cx="5.2" cy="-5.2" r="2.2" fill="#9a4a16" />
-        <path
-          d="M -5,-12 L -6,-16 M 0,-13.5 L 0,-17.5 M 5,-12 L 6,-16"
-          stroke="#002a49"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        />
+      <g data-forelimb-right>
+        <path data-limb-fill d={initialSvg.rightCoat} fill="#ffb37f" />
+        <path data-limb-cream d={initialSvg.rightCream} fill="#f7ecca" />
+        <path data-limb-edge d={initialSvg.rightEdge} class="stoat-limb-stroke" fill="none" />
+        <g data-limb-pads transform="translate(269 236) rotate(-8)" opacity="0">
+          <ellipse cx="0" cy="2" rx="4.2" ry="3.2" fill="#9a4a16" />
+          <circle cx="-4.2" cy="-3.5" r="1.7" fill="#9a4a16" />
+          <circle cx="0" cy="-5" r="1.7" fill="#9a4a16" />
+          <circle cx="4.2" cy="-3.5" r="1.7" fill="#9a4a16" />
+          <path d="M -4,-7.5 Q -4.5,-10 -5,-12 M 0,-8.5 V -13 M 4,-7.5 Q 4.5,-10 5,-12" stroke="#002a49" stroke-width="1.4" stroke-linecap="round" fill="none" />
+        </g>
       </g>
     </g>
 
+    <!-- Impact swoosh & ring FX -->
     <path
       data-swat-slash
-      d="M -22,-6 Q 0,-22 22,-6"
+      d="M -20,-6 Q 0,-21 20,-6"
       fill="none"
       stroke="var(--stoat-fx, #ffb37f)"
-      stroke-width="2.5"
+      stroke-width="2.4"
       stroke-linecap="round"
       opacity="0"
       style="visibility: hidden;"
@@ -257,7 +238,7 @@ const initial = copy[locale];
       data-swat-ring
       cx="0"
       cy="0"
-      r="14"
+      r="13"
       fill="none"
       stroke="var(--stoat-fx, #ffb37f)"
       stroke-width="2"
@@ -312,13 +293,15 @@ const initial = copy[locale];
     --stoat-fx: #9a4a16;
   }
 
-  .stoat-burrow-stage [data-stoat-character],
-  .stoat-burrow-stage [data-stoat-head],
-  .stoat-burrow-stage [data-stoat-torso],
-  .stoat-burrow-stage [data-stoat-tail],
-  .stoat-burrow-stage [data-pupils],
-  .stoat-burrow-stage [data-eyelids] {
-    will-change: transform;
+  .stoat-burrow-stage .stoat-limb-stroke {
+    stroke: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  html[data-theme="light"] .stoat-burrow-stage .stoat-limb-stroke {
+    stroke: rgba(140, 63, 15, 0.34);
+    stroke-width: 1.8;
   }
 </style>
 
@@ -326,10 +309,22 @@ const initial = copy[locale];
   import gsap from 'gsap';
 
   type BurrowLocale = 'en' | 'ru';
+  type BurrowState = 'idle' | 'periscope' | 'stalking' | 'swatting' | 'hiding' | 'peeking';
+
+  interface Pt {
+    x: number;
+    y: number;
+  }
+
+  interface SpringVal {
+    v: number;
+    vel: number;
+  }
 
   interface LocaleStrings {
     ariaLabel: string;
     idleHint: string;
+    periscopeHint: string;
     startleHint: string;
     peekHint: string;
     swatCatch: string;
@@ -341,27 +336,174 @@ const initial = copy[locale];
     resumeLabel: string;
   }
 
+  const fmt = (n: number) => n.toFixed(1);
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const dist = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y);
+
+  function crSegment(p0: Pt, p1: Pt, p2: Pt, p3: Pt) {
+    const d1 = Math.pow(Math.max(dist(p0, p1), 1e-3), 0.5);
+    const d2 = Math.pow(Math.max(dist(p1, p2), 1e-3), 0.5);
+    const d3 = Math.pow(Math.max(dist(p2, p3), 1e-3), 0.5);
+    const den1 = 3 * d1 * (d1 + d2);
+    const den2 = 3 * d3 * (d3 + d2);
+    const k1 = 2 * d1 * d1 + 3 * d1 * d2 + d2 * d2;
+    const k2 = 2 * d3 * d3 + 3 * d3 * d2 + d2 * d2;
+    return [
+      (d1 * d1 * p2.x - d2 * d2 * p0.x + k1 * p1.x) / den1,
+      (d1 * d1 * p2.y - d2 * d2 * p0.y + k1 * p1.y) / den1,
+      (d3 * d3 * p1.x - d2 * d2 * p3.x + k2 * p2.x) / den2,
+      (d3 * d3 * p1.y - d2 * d2 * p3.y + k2 * p2.y) / den2,
+      p2.x,
+      p2.y,
+    ];
+  }
+
+  function buildClosedSpline(pts: Pt[]): string {
+    const n = pts.length;
+    if (n < 3) return '';
+    const parts = [`M ${fmt(pts[0].x)},${fmt(pts[0].y)}`];
+    for (let i = 0; i < n; i++) {
+      const s = crSegment(pts[(i - 1 + n) % n], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]);
+      parts.push(`C ${fmt(s[0])},${fmt(s[1])} ${fmt(s[2])},${fmt(s[3])} ${fmt(s[4])},${fmt(s[5])}`);
+    }
+    parts.push('Z');
+    return parts.join(' ');
+  }
+
+  function buildOpenSplineWithGuides(pts: Pt[], prevGuide: Pt, nextGuide: Pt): string {
+    const n = pts.length;
+    if (n < 2) return '';
+    const parts = [`M ${fmt(pts[0].x)},${fmt(pts[0].y)}`];
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = i === 0 ? prevGuide : pts[i - 1];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = i + 2 < n ? pts[i + 2] : nextGuide;
+      const s = crSegment(p0, p1, p2, p3);
+      parts.push(`C ${fmt(s[0])},${fmt(s[1])} ${fmt(s[2])},${fmt(s[3])} ${fmt(s[4])},${fmt(s[5])}`);
+    }
+    return parts.join(' ');
+  }
+
+  function computeFrames(nodes: Pt[]) {
+    return nodes.map((_, i) => {
+      const a = nodes[Math.max(0, i - 1)];
+      const b = nodes[Math.min(nodes.length - 1, i + 1)];
+      const tx = b.x - a.x;
+      const ty = b.y - a.y;
+      const len = Math.hypot(tx, ty) || 1;
+      return { nx: -ty / len, ny: tx / len, tx: tx / len, ty: ty / len };
+    });
+  }
+
+  function solveLimbIK(sh: Pt, wr: Pt, isLeft: boolean, l1 = 41, l2 = 42) {
+    const dx = wr.x - sh.x;
+    const dy = wr.y - sh.y;
+    const rawD = Math.hypot(dx, dy) || 1;
+    const d = clamp(rawD, 16, l1 + l2 - 5);
+    const wAdj = { x: sh.x + (dx / rawD) * d, y: sh.y + (dy / rawD) * d };
+    const baseAng = Math.atan2(wAdj.y - sh.y, wAdj.x - sh.x);
+    const cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+    const bend = Math.acos(cosA);
+    const e1 = { x: sh.x + Math.cos(baseAng + bend) * l1, y: sh.y + Math.sin(baseAng + bend) * l1 };
+    const e2 = { x: sh.x + Math.cos(baseAng - bend) * l1, y: sh.y + Math.sin(baseAng - bend) * l1 };
+    const pref = { x: isLeft ? -0.92 : 0.92, y: 0.39 };
+    const mid = { x: (sh.x + wAdj.x) * 0.5, y: (sh.y + wAdj.y) * 0.5 };
+    const dot1 = (e1.x - mid.x) * pref.x + (e1.y - mid.y) * pref.y;
+    const dot2 = (e2.x - mid.x) * pref.x + (e2.y - mid.y) * pref.y;
+    return { sh, el: dot1 >= dot2 ? e1 : e2, wr: wAdj };
+  }
+
+  function buildLimbGeometry(sh: Pt, wr: Pt, isLeft: boolean, pawReach: Pt, armFold = 1) {
+    const ik = solveLimbIK(sh, wr, isLeft, 41 * armFold, 42 * armFold);
+    const pts = [ik.sh, ik.el, ik.wr];
+    const fn = computeFrames(pts);
+    const s = isLeft ? 1 : -1;
+    const out = fn.map((n) => ({ x: n.nx * s, y: n.ny * s }));
+    const W = [9.5, 7.8, 7.0];
+
+    const shOut = { x: ik.sh.x + out[0].x * W[0], y: ik.sh.y + out[0].y * W[0] };
+    const elOut = { x: ik.el.x + out[1].x * W[1], y: ik.el.y + out[1].y * W[1] };
+    const wrOut = { x: ik.wr.x + out[2].x * W[2], y: ik.wr.y + out[2].y * W[2] };
+
+    const plen = Math.hypot(pawReach.x, pawReach.y) || 1;
+    const pdx = pawReach.x / plen;
+    const pdy = pawReach.y / plen;
+    const pOuter = { x: ik.wr.x + pdx * 5 + out[2].x * 10, y: ik.wr.y + pdy * 5 + out[2].y * 10 };
+    const pTip = { x: ik.wr.x + pdx * 12, y: ik.wr.y + pdy * 12 };
+    const pInner = { x: ik.wr.x + pdx * 5 - out[2].x * 10, y: ik.wr.y + pdy * 5 - out[2].y * 10 };
+
+    const wrIn = { x: ik.wr.x - out[2].x * (W[2] - 0.6), y: ik.wr.y - out[2].y * (W[2] - 0.6) };
+    const elIn = { x: ik.el.x - out[1].x * (W[1] - 1.2), y: ik.el.y - out[1].y * (W[1] - 1.2) };
+    const shIn = { x: ik.sh.x - out[0].x * (W[0] - 0.8), y: ik.sh.y - out[0].y * (W[0] - 0.8) };
+
+    const coatPts = [shOut, elOut, wrOut, pOuter, pTip, pInner, wrIn, elIn, shIn];
+    const coat = buildClosedSpline(coatPts);
+    const edge = buildOpenSplineWithGuides(
+      [shOut, elOut, wrOut, pOuter, pTip, pInner, wrIn, elIn],
+      shIn,
+      shIn,
+    );
+
+    const cream = buildClosedSpline([
+      { x: ik.el.x - out[1].x * 1.0, y: ik.el.y - out[1].y * 1.0 },
+      { x: ik.wr.x + out[2].x * 4.2, y: ik.wr.y + out[2].y * 4.2 },
+      { x: ik.wr.x + pdx * 4 + out[2].x * 7, y: ik.wr.y + pdy * 4 + out[2].y * 7 },
+      { x: ik.wr.x + pdx * 9, y: ik.wr.y + pdy * 9 },
+      { x: ik.wr.x + pdx * 4 - out[2].x * 7, y: ik.wr.y + pdy * 4 - out[2].y * 7 },
+      { x: ik.wr.x - out[2].x * 4.6, y: ik.wr.y - out[2].y * 4.6 },
+    ]);
+
+    const padCenter = { x: ik.wr.x + pdx * 5.5, y: ik.wr.y + pdy * 5.5 };
+    const padDeg = (Math.atan2(pdy, pdx) * 180) / Math.PI + 90;
+
+    return { coat, cream, edge, padCenter, padDeg };
+  }
+
+  function stepSpring(s: SpringVal, target: number, stiffness: number, damping: number, dt: number) {
+    const force = (target - s.v) * stiffness - s.vel * damping;
+    s.vel += force * dt;
+    s.v += s.vel * dt;
+    return s.v;
+  }
+
+  function quadBezier(p0: Pt, ctrl: Pt, p2: Pt, t: number): Pt {
+    const omt = 1 - t;
+    return {
+      x: omt * omt * p0.x + 2 * omt * t * ctrl.x + t * t * p2.x,
+      y: omt * omt * p0.y + 2 * omt * t * ctrl.y + t * t * p2.y,
+    };
+  }
+
   function initStoatBurrows() {
     document.querySelectorAll<HTMLElement>('[data-stoat-burrow]').forEach((root) => {
       if (root.dataset.burrowBound === '1') return;
       root.dataset.burrowBound = '1';
 
       const svg = root.querySelector<SVGSVGElement>('[data-burrow-svg]');
-      const character = root.querySelector<SVGGElement>('[data-stoat-character]');
-      const torso = root.querySelector<SVGGElement>('[data-stoat-torso]');
-      const head = root.querySelector<SVGGElement>('[data-stoat-head]');
-      const earLeft = root.querySelector<SVGGElement>('[data-ear-left]');
-      const earRight = root.querySelector<SVGGElement>('[data-ear-right]');
-      const tail = root.querySelector<SVGGElement>('[data-stoat-tail]');
-      const pupils = root.querySelector<SVGGElement>('[data-pupils]');
-      const eyelids = root.querySelector<SVGGElement>('[data-eyelids]');
-      const startleMarks = root.querySelector<SVGGElement>('[data-startle-marks]');
-      const rimPawLeft = root.querySelector<SVGGElement>('[data-rim-paw-left]');
-      const rimPawRight = root.querySelector<SVGGElement>('[data-rim-paw-right]');
-      const swatArm = root.querySelector<SVGGElement>('[data-swat-arm]');
-      const swatLimbOuter = root.querySelector<SVGLineElement>('[data-swat-limb-outer]');
-      const swatLimbInner = root.querySelector<SVGLineElement>('[data-swat-limb-inner]');
-      const swatPawTip = root.querySelector<SVGGElement>('[data-swat-paw-tip]');
+      const spineCoatEl = root.querySelector<SVGPathElement>('[data-spine-coat]');
+      const spineBibEl = root.querySelector<SVGPathElement>('[data-spine-bib]');
+      const tailCoatEl = root.querySelector<SVGPathElement>('[data-tail-coat]');
+      const tailGleamEl = root.querySelector<SVGPathElement>('[data-tail-gleam]');
+      const headEl = root.querySelector<SVGGElement>('[data-stoat-head]');
+      const earLeftEl = root.querySelector<SVGGElement>('[data-ear-left]');
+      const earRightEl = root.querySelector<SVGGElement>('[data-ear-right]');
+      const pupilsEl = root.querySelector<SVGGElement>('[data-pupils]');
+      const eyelidsEl = root.querySelector<SVGGElement>('[data-eyelids]');
+      const noseEl = root.querySelector<SVGGElement>('[data-nose]');
+      const wEls = [
+        root.querySelector<SVGPathElement>('[data-w-l1]'),
+        root.querySelector<SVGPathElement>('[data-w-l2]'),
+        root.querySelector<SVGPathElement>('[data-w-l3]'),
+        root.querySelector<SVGPathElement>('[data-w-r1]'),
+        root.querySelector<SVGPathElement>('[data-w-r2]'),
+        root.querySelector<SVGPathElement>('[data-w-r3]'),
+      ];
+      const startleEl = root.querySelector<SVGGElement>('[data-startle-marks]');
+      const forelimbsEl = root.querySelector<SVGGElement>('[data-forelimbs]');
+      const forelimbLeft = root.querySelector<SVGGElement>('[data-forelimb-left]');
+      const forelimbRight = root.querySelector<SVGGElement>('[data-forelimb-right]');
       const swatSlash = root.querySelector<SVGPathElement>('[data-swat-slash]');
       const swatRing = root.querySelector<SVGCircleElement>('[data-swat-ring]');
       const hintEl = root.querySelector<HTMLElement>('[data-burrow-hint]');
@@ -373,40 +515,57 @@ const initial = copy[locale];
 
       if (
         !svg ||
-        !character ||
-        !torso ||
-        !head ||
-        !earLeft ||
-        !earRight ||
-        !tail ||
-        !pupils ||
-        !eyelids ||
-        !startleMarks ||
-        !rimPawLeft ||
-        !rimPawRight ||
-        !swatArm ||
-        !swatLimbOuter ||
-        !swatLimbInner ||
-        !swatPawTip ||
+        !spineCoatEl ||
+        !spineBibEl ||
+        !tailCoatEl ||
+        !tailGleamEl ||
+        !headEl ||
+        !earLeftEl ||
+        !earRightEl ||
+        !pupilsEl ||
+        !eyelidsEl ||
+        !noseEl ||
+        wEls.some((el) => !el) ||
+        !startleEl ||
+        !forelimbsEl ||
+        !forelimbLeft ||
+        !forelimbRight ||
         !swatSlash ||
         !swatRing
       ) {
         return;
       }
 
-      const rawMap = root.dataset.i18nJson ? (JSON.parse(root.dataset.i18nJson) as Record<BurrowLocale, LocaleStrings>) : null;
+      const leftParts = {
+        fill: forelimbLeft.querySelector<SVGPathElement>('[data-limb-fill]'),
+        cream: forelimbLeft.querySelector<SVGPathElement>('[data-limb-cream]'),
+        edge: forelimbLeft.querySelector<SVGPathElement>('[data-limb-edge]'),
+        pads: forelimbLeft.querySelector<SVGGElement>('[data-limb-pads]'),
+      };
+      const rightParts = {
+        fill: forelimbRight.querySelector<SVGPathElement>('[data-limb-fill]'),
+        cream: forelimbRight.querySelector<SVGPathElement>('[data-limb-cream]'),
+        edge: forelimbRight.querySelector<SVGPathElement>('[data-limb-edge]'),
+        pads: forelimbRight.querySelector<SVGGElement>('[data-limb-pads]'),
+      };
+
+      const rawMap = root.dataset.i18nJson
+        ? (JSON.parse(root.dataset.i18nJson) as Record<BurrowLocale, LocaleStrings>)
+        : null;
+
       const getStrings = (): LocaleStrings => {
         const isRu = window.location.pathname.startsWith('/ru') || root.dataset.initialLocale === 'ru';
         const dict = rawMap?.[isRu ? 'ru' : 'en'];
         return (
           dict || {
             ariaLabel: 'Interactive stoat in burrow',
-            idleHint: 'Move closer or flick quickly',
-            startleHint: 'Dived into the burrow!',
-            peekHint: 'Peeking out carefully...',
-            swatCatch: 'Caught!',
-            swatDodge: 'Dodged!',
-            pausedHint: 'Paused',
+            idleHint: 'Move gently to play, lift higher to stretch, or whisk quickly to startle it',
+            periscopeHint: 'Lookout mode — keeping an ear out up high',
+            startleHint: 'Whoa! Dived into the burrow — wait a second...',
+            peekHint: 'Sniffing around carefully...',
+            swatCatch: 'Gotcha! Caught your cursor!',
+            swatDodge: 'Too fast — your cursor dodged!',
+            pausedHint: 'Motion paused — stoat is chilling on the rim',
             caughtLabel: 'Caught',
             dodgedLabel: 'Dodged',
             pauseLabel: 'Pause',
@@ -438,18 +597,6 @@ const initial = copy[locale];
         },
         (context) => {
           const reduced = Boolean(context.conditions?.reduced);
-
-          gsap.set([character, torso, head, tail, pupils], { clearProps: 'all' });
-          gsap.set(character, { y: 0, scaleX: 1, scaleY: 1, svgOrigin: '230 220' });
-          gsap.set(torso, { svgOrigin: '230 232' });
-          gsap.set(head, { svgOrigin: '230 126' });
-          gsap.set(earLeft, { svgOrigin: '202 100' });
-          gsap.set(earRight, { svgOrigin: '258 100' });
-          gsap.set(tail, { svgOrigin: '262 224' });
-          gsap.set(eyelids, { scaleY: 0, svgOrigin: '230 98' });
-          gsap.set([startleMarks, swatArm, swatSlash, swatRing], { autoAlpha: 0 });
-          gsap.set([rimPawLeft, rimPawRight], { y: 0, autoAlpha: 1 });
-
           if (reduced) {
             root.dataset.burrowState = 'idle';
             if (pauseBtn) pauseBtn.hidden = true;
@@ -457,7 +604,7 @@ const initial = copy[locale];
           }
           if (pauseBtn) pauseBtn.hidden = false;
 
-          let state: 'idle' | 'hiding' | 'peeking' | 'stalking' | 'swatting' = 'idle';
+          let state: BurrowState = 'idle';
           let paused = root.dataset.burrowPaused === 'true';
           let caught = Number(catchCountEl?.textContent || '0') || 0;
           let dodged = Number(dodgeCountEl?.textContent || '0') || 0;
@@ -465,231 +612,588 @@ const initial = copy[locale];
 
           let lastClientX: number | null = null;
           let lastClientY: number | null = null;
-          let lastTime = 0;
+          let lastMoveTime = 0;
           let liveSvgX = 230;
           let liveSvgY = 140;
+          let pointerActive = false;
+          let elapsed = 0;
+          let blinkClock = 2.4;
+          let isBlinking = false;
 
-          let activeSeq: gsap.core.Timeline | null = null;
+          // Spine node states S1..S4 (S0 is fixed deep inside pit at 230,260)
+          const spX: SpringVal[] = [
+            { v: 230, vel: 0 },
+            { v: 230, vel: 0 },
+            { v: 230, vel: 0 },
+            { v: 230, vel: 0 },
+            { v: 230, vel: 0 },
+          ];
+          const spY: SpringVal[] = [
+            { v: 260, vel: 0 },
+            { v: 222, vel: 0 },
+            { v: 185, vel: 0 },
+            { v: 148, vel: 0 },
+            { v: 110, vel: 0 },
+          ];
+
+          const headTiltS: SpringVal = { v: 0, vel: 0 };
+          const widthScaleS: SpringVal = { v: 1, vel: 0 };
+          const earPerkLS: SpringVal = { v: 0, vel: 0 };
+          const earPerkRS: SpringVal = { v: 0, vel: 0 };
+          const pupXS: SpringVal = { v: 0, vel: 0 };
+          const pupYS: SpringVal = { v: 0, vel: 0 };
+          const eyelidS: SpringVal = { v: 0, vel: 0 };
+          const clawLS: SpringVal = { v: 0, vel: 0 };
+          const clawRS: SpringVal = { v: 0, vel: 0 };
+
+          const wristLX: SpringVal = { v: 200, vel: 0 };
+          const wristLY: SpringVal = { v: 230, vel: 0 };
+          const wristRX: SpringVal = { v: 260, vel: 0 };
+          const wristRY: SpringVal = { v: 230, vel: 0 };
+          const tailLiftS: SpringVal = { v: 0, vel: 0 };
+          const armFoldS: SpringVal = { v: 1, vel: 0 };
+
+          // Swat sequence descriptor (driven continuously by ticker for seamless velocity handoff)
+          let swatJob: null | {
+            isLeft: boolean;
+            isDirectTap: boolean;
+            startWrist: Pt;
+            cockWrist: Pt;
+            targetWrist: Pt;
+            t: number;
+            windupDur: number;
+            lungeDur: number;
+            holdDur: number;
+            recoverDur: number;
+            hitChecked: boolean;
+          } = null;
+
+          // Dive / Peek sequence descriptor (wave dive -> underground -> sniffing peek -> wave emerge)
+          let diveJob: null | { t: number } = null;
 
           const setHint = (text: string) => {
             if (hintEl) hintEl.textContent = text;
           };
 
-          const setState = (next: typeof state) => {
+          const setState = (next: BurrowState) => {
+            if (state === next) return;
             state = next;
             root.dataset.burrowState = next;
           };
 
-          // Smooth quickTo followers for curious head/pupil/tail tracking
-          const qTorsoX = gsap.quickTo(torso, 'x', { duration: 0.4, ease: 'power3.out' });
-          const qTorsoRot = gsap.quickTo(torso, 'rotation', { duration: 0.4, ease: 'power3.out' });
-          const qHeadX = gsap.quickTo(head, 'x', { duration: 0.28, ease: 'power3.out' });
-          const qHeadY = gsap.quickTo(head, 'y', { duration: 0.28, ease: 'power3.out' });
-          const qHeadRot = gsap.quickTo(head, 'rotation', { duration: 0.3, ease: 'power3.out' });
-          const qPupilX = gsap.quickTo(pupils, 'x', { duration: 0.16, ease: 'power2.out' });
-          const qPupilY = gsap.quickTo(pupils, 'y', { duration: 0.16, ease: 'power2.out' });
-          const qEarL = gsap.quickTo(earLeft, 'rotation', { duration: 0.34, ease: 'power2.out' });
-          const qEarR = gsap.quickTo(earRight, 'rotation', { duration: 0.34, ease: 'power2.out' });
-          const qTailBase = gsap.quickTo(tail, 'rotation', { duration: 0.5, ease: 'power2.out' });
-
-          // Ambient eye blinks & subtle breathing
-          const blinkTl = gsap.timeline({ repeat: -1, repeatDelay: 3.6, paused });
-          blinkTl
-            .to(eyelids, { scaleY: 1, duration: 0.075, ease: 'power2.in' })
-            .to(eyelids, { scaleY: 0, duration: 0.1, ease: 'power2.out' });
-
-          const swayTl = gsap.timeline({ repeat: -1, yoyo: true, paused });
-          swayTl.to(tail, { x: 2.5, y: -1.5, duration: 1.6, ease: 'sine.inOut' });
-
-          const resetTrackingPose = () => {
-            qTorsoX(0);
-            qTorsoRot(0);
-            qHeadX(0);
-            qHeadY(0);
-            qHeadRot(0);
-            qPupilX(0);
-            qPupilY(0);
-            qEarL(0);
-            qEarR(0);
-            qTailBase(0);
-          };
-
-          const toSvgCoords = (clientX: number, clientY: number) => {
+          const toSvgCoords = (clientX: number, clientY: number): Pt => {
             const rect = svg.getBoundingClientRect();
             const scaleX = rect.width > 0 ? 460 / rect.width : 1;
-            const scaleY = rect.height > 0 ? 272 / rect.height : 1;
+            const scaleY = rect.height > 0 ? 284 / rect.height : 1;
             return {
               x: (clientX - rect.left) * scaleX,
               y: (clientY - rect.top) * scaleY,
             };
           };
 
-          const hideAllSwatArm = () => {
-            gsap.set([swatArm, swatSlash, swatRing], { autoAlpha: 0 });
-            gsap.set([rimPawLeft, rimPawRight], { y: 0, autoAlpha: 1 });
-          };
-
           const startleHide = () => {
-            if (paused || state === 'hiding' || state === 'swatting') return;
-            activeSeq?.kill();
-            hideAllSwatArm();
+            if (paused || state === 'hiding') return;
+            swatJob = null;
+            forelimbsEl.dataset.swatPhase = 'idle';
             setState('hiding');
-            resetTrackingPose();
             setHint(getStrings().startleHint);
-
-            const tl = gsap.timeline({
+            diveJob = { t: 0 };
+            gsap.killTweensOf(startleEl);
+            gsap.set(startleEl, { autoAlpha: 1, scale: 0.72, svgOrigin: '230 56' });
+            gsap.to(startleEl, {
+              scale: 1.15,
+              duration: 0.14,
+              ease: 'back.out(2)',
               onComplete: () => {
-                setState('idle');
-                if (!paused) setHint(getStrings().idleHint);
+                gsap.to(startleEl, { autoAlpha: 0, duration: 0.15 });
               },
             });
-            activeSeq = tl;
-
-            tl.set(startleMarks, { autoAlpha: 1, scale: 0.75, svgOrigin: '230 52' })
-              .to(startleMarks, { scale: 1.15, duration: 0.14, ease: 'back.out(2)' }, 0)
-              .to(startleMarks, { autoAlpha: 0, duration: 0.14 }, 0.16)
-              .to(eyelids, { scaleY: 0, duration: 0.08 }, 0)
-              .to([rimPawLeft, rimPawRight], { y: 12, autoAlpha: 0, duration: 0.14, ease: 'power2.in' }, 0)
-              .to(character, { y: 184, scaleY: 1.1, scaleX: 0.88, duration: 0.19, ease: 'power3.in' }, 0.04)
-              // Hold briefly hidden inside the burrow
-              .add(() => {
-                setState('peeking');
-                setHint(getStrings().peekHint);
-              }, '+=0.55')
-              // Cautiously raise ears & eyes right above the rim
-              .to(character, { y: 86, scaleY: 0.98, scaleX: 1.02, duration: 0.42, ease: 'power2.out' })
-              .to(pupils, { x: -4.5, y: -1, duration: 0.22, ease: 'power2.inOut' })
-              .to(pupils, { x: 4.5, y: -1, duration: 0.26, ease: 'power2.inOut' }, '+=0.08')
-              .to(pupils, { x: 0, y: 0, duration: 0.18, ease: 'power2.out' })
-              // Coast clear — spring right back up
-              .to(character, { y: 0, scaleX: 1, scaleY: 1, duration: 0.36, ease: 'back.out(1.6)' })
-              .to([rimPawLeft, rimPawRight], { y: 0, autoAlpha: 1, duration: 0.22, ease: 'power2.out' }, '<0.1');
           };
 
           const executeSwat = (targetX: number, targetY: number, isDirectTap: boolean) => {
-            if (paused || state === 'hiding' || state === 'swatting') return;
-            activeSeq?.kill();
-            setState('stalking');
-
-            const isLeft = targetX < 230;
-            const shoulderX = isLeft ? 206 : 254;
-            const shoulderY = 216;
-            const activeRimPaw = isLeft ? rimPawLeft : rimPawRight;
-
-            // Clamp strike target to natural paw reach in SVG coords
-            const dx = targetX - shoulderX;
-            const dy = targetY - shoulderY;
-            const dist = Math.hypot(dx, dy) || 1;
-            const clampedDist = gsap.utils.clamp(38, 150, dist);
-            const tx = shoulderX + (dx / dist) * clampedDist;
-            const ty = gsap.utils.clamp(46, 206, shoulderY + (dy / dist) * clampedDist);
-            const angleDeg = (Math.atan2(ty - shoulderY, tx - shoulderX) * 180) / Math.PI + 90;
-
-            const proxy = { px: shoulderX, py: shoulderY };
-            const syncLimb = () => {
-              swatLimbOuter.setAttribute('x1', String(shoulderX));
-              swatLimbOuter.setAttribute('y1', String(shoulderY));
-              swatLimbOuter.setAttribute('x2', String(proxy.px));
-              swatLimbOuter.setAttribute('y2', String(proxy.py));
-              swatLimbInner.setAttribute('x1', String(shoulderX));
-              swatLimbInner.setAttribute('y1', String(shoulderY));
-              swatLimbInner.setAttribute('x2', String(proxy.px));
-              swatLimbInner.setAttribute('y2', String(proxy.py));
-              gsap.set(swatPawTip, {
-                x: proxy.px,
-                y: proxy.py,
-                rotation: angleDeg,
-                transformOrigin: '0px 0px',
-              });
+            if (paused || state === 'hiding' || state === 'swatting' || state === 'peeking') return;
+            const isLeft = targetX < spX[3].v;
+            const sh: Pt = {
+              x: spX[3].v + (isLeft ? -16 : 16),
+              y: spY[3].v + 4,
             };
+            const dx = targetX - sh.x;
+            const dy = targetY - sh.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const clampedD = clamp(d, 34, 84);
+            const tx = clamp(sh.x + (dx / d) * clampedD, 118, 342);
+            const ty = clamp(sh.y + (dy / d) * clampedD, 54, 214);
 
-            const windupDuration = isDirectTap ? 0.08 : 0.18;
+            setState('stalking');
+            forelimbsEl.dataset.swatPhase = 'windup';
 
-            const tl = gsap.timeline({
-              onComplete: () => {
-                hideAllSwatArm();
+            swatJob = {
+              isLeft,
+              isDirectTap,
+              startWrist: { x: isLeft ? wristLX.v : wristRX.v, y: isLeft ? wristLY.v : wristRY.v },
+              cockWrist: { x: sh.x + (isLeft ? -18 : 18), y: sh.y + 8 },
+              targetWrist: { x: tx, y: ty },
+              t: 0,
+              windupDur: isDirectTap ? 0.085 : 0.185,
+              lungeDur: 0.11,
+              holdDur: 0.1,
+              recoverDur: 0.24,
+              hitChecked: false,
+            };
+          };
+
+          const renderFrame = (dt: number) => {
+            elapsed += dt;
+            const dxNorm = pointerActive ? clamp((liveSvgX - 230) / 180, -1.15, 1.15) : 0;
+            const dyNorm = pointerActive ? clamp((liveSvgY - 125) / 135, -1.15, 1.15) : 0;
+
+            // Natural blink cycle
+            blinkClock -= dt;
+            if (blinkClock <= 0 && !isBlinking) {
+              isBlinking = true;
+              blinkClock = 0.16;
+            } else if (blinkClock <= 0 && isBlinking) {
+              isBlinking = false;
+              blinkClock = 2.8 + Math.random() * 2.8;
+            }
+
+            // Default resting/tracking target coordinates
+            const breath = Math.sin(elapsed * 2.2) * 1.4;
+            let tX = [230, 230 + dxNorm * 2, 230 + dxNorm * 5.5, 230 + dxNorm * 10, 230 + dxNorm * 15];
+            let tY = [260, 222, 185, 148 + breath * 0.6, 110 + dyNorm * 4 + breath];
+            let tWidth = 1.0 + breath * 0.012;
+            let tHeadTilt = dxNorm * 0.14;
+            let tEarL = dxNorm * 1.4;
+            let tEarR = -dxNorm * 1.4;
+            let tPupX = clamp(dxNorm * 4.2, -4.4, 4.4);
+            let tPupY = clamp(dyNorm * 2.8, -3.0, 3.0);
+            let tEyeClose = isBlinking ? 1 : 0;
+            let tWL = { x: 200 + dxNorm * 3.5, y: 230 };
+            let tWR = { x: 260 + dxNorm * 3.5, y: 230 };
+            let pawReachL: Pt = { x: -0.15 + dxNorm * 0.1, y: 1 };
+            let pawReachR: Pt = { x: 0.15 + dxNorm * 0.1, y: 1 };
+            let tClawL = 0;
+            let tClawR = 0;
+            let tTailLift = Math.abs(dxNorm) * 4;
+            let tArmFold = 1;
+            let noseSniffY = 0;
+            let clipArms = false;
+
+            // Mode overrides
+            if (state === 'periscope') {
+              const stretch = clamp((98 - liveSvgY) / 70, 0.35, 1.0);
+              tX = [230, 230 + dxNorm * 1.8, 230 + dxNorm * 4.5, 230 + dxNorm * 8.5, 230 + dxNorm * 12];
+              tY = [260, 217, 172 - stretch * 10, 128 - stretch * 14, 86 - stretch * 16];
+              tWidth = 0.91;
+              tEarL = -2.2 + dxNorm * 1.2;
+              tEarR = -2.2 - dxNorm * 1.2;
+              noseSniffY = Math.sin(elapsed * 14) * 0.8;
+              tArmFold = 0.64;
+              // Tuck cute front paws gently in front of the cream chest
+              tWL = { x: 214 + dxNorm * 5, y: 158 - stretch * 10 };
+              tWR = { x: 246 + dxNorm * 5, y: 158 - stretch * 10 };
+              pawReachL = { x: -0.25, y: 0.96 };
+              pawReachR = { x: 0.25, y: 0.96 };
+            }
+
+            if (diveJob) {
+              diveJob.t += dt;
+              const t = diveJob.t;
+              forelimbsEl.dataset.swatPhase = 'idle';
+
+              if (t < 0.08) {
+                // Alert startle hop before wave dive
+                setState('hiding');
+                tY = [260, 222, 185, 144, 102];
+                tEarL = -2.6;
+                tEarR = -2.6;
+                tEyeClose = 0;
+              } else if (t < 0.40) {
+                // Smooth forward-and-down wave dive
+                const u = clamp((t - 0.08) / 0.32, 0, 1);
+                const uLead = clamp(u * 1.2, 0, 1);
+                const uMid = clamp((u - 0.06) / 0.88, 0, 1);
+                const uTail = clamp((u - 0.14) / 0.86, 0, 1);
+                tX = [230, 230, 230, 230, 230];
+                tY = [
+                  260,
+                  lerp(222, 266, uTail),
+                  lerp(185, 265, uMid),
+                  lerp(148, 263, uMid),
+                  lerp(108, 264, uLead),
+                ];
+                tWidth = lerp(1.0, 0.82, u);
+                tHeadTilt = 0.12 * Math.sin(u * Math.PI);
+                tTailLift = 20 * Math.sin(u * Math.PI) - uTail * 72;
+                // Arms slide inward off front rim and tuck deep below pit clip
+                tWL = { x: lerp(200, 210, u), y: u < 0.35 ? lerp(230, 216, u / 0.35) : lerp(216, 288, (u - 0.35) / 0.65) };
+                tWR = { x: lerp(260, 250, u), y: tWL.y };
+                clipArms = u > 0.22;
+              } else if (t < 0.88) {
+                // Hidden deep inside burrow pit
+                setState('hiding');
+                tX = [230, 230, 230, 230, 230];
+                tY = [266, 266, 266, 265, 264];
+                tTailLift = -76;
+                tArmFold = 0.56;
+                tWL = { x: 208, y: 288 };
+                tWR = { x: 252, y: 288 };
+                clipArms = true;
+              } else if (t < 1.98) {
+                // Sniffing peek just above the rim (chest & elbows stay neatly tucked inside pit)
+                if (state !== 'peeking') {
+                  setState('peeking');
+                  setHint(getStrings().peekHint);
+                }
+                const pt = (t - 0.88) / 1.1;
+                tX = [230, 230, 230, 230, 230];
+                tY = [266, 260, 254, 246, 200];
+                tTailLift = -58;
+                tArmFold = 0.56;
+                tWL = { x: 208, y: 288 };
+                tWR = { x: 252, y: 288 };
+                clipArms = true;
+                tEarL = -1.6;
+                tEarR = -1.6;
+                noseSniffY = Math.sin(t * 26) * 1.1;
+                if (pt < 0.35) {
+                  tPupX = lerp(0, -4.2, pt / 0.35);
+                } else if (pt < 0.72) {
+                  tPupX = lerp(-4.2, 4.2, (pt - 0.35) / 0.37);
+                } else {
+                  tPupX = lerp(4.2, 0, (pt - 0.72) / 0.28);
+                }
+                tPupY = -0.8;
+              } else if (t < 2.38) {
+                // Supple wave emergence back up onto the rim
+                const u = clamp((t - 1.98) / 0.4, 0, 1);
+                tX = [230, 230 + dxNorm * 2, 230 + dxNorm * 5, 230 + dxNorm * 9, 230 + dxNorm * 14];
+                tY = [
+                  260,
+                  lerp(256, 222, u),
+                  lerp(244, 185, u),
+                  lerp(220, 148, u),
+                  lerp(188, 110, u),
+                ];
+                tTailLift = lerp(-40, 4, u);
+                tWL = { x: lerp(210, 200, u), y: u < 0.5 ? lerp(262, 212, u / 0.5) : lerp(212, 230, (u - 0.5) / 0.5) };
+                tWR = { x: lerp(250, 260, u), y: tWL.y };
+                clipArms = u < 0.45;
+              } else {
+                diveJob = null;
+                setState('idle');
+                if (!paused) setHint(getStrings().idleHint);
+              }
+            } else if (swatJob) {
+              swatJob.t += dt;
+              const j = swatJob;
+              const isL = j.isLeft;
+              const leanSign = isL ? -1 : 1;
+              const tEndWind = j.windupDur;
+              const tEndLunge = tEndWind + j.lungeDur;
+              const tEndHold = tEndLunge + j.holdDur;
+              const tEndRec = tEndHold + j.recoverDur;
+
+              if (j.t < tEndWind) {
+                // Crouch coil & pull active arm back by chest
+                setState('stalking');
+                forelimbsEl.dataset.swatPhase = 'windup';
+                const u = j.t / j.windupDur;
+                tX = [230, 230 - leanSign * 2, 230 - leanSign * 5, 230 - leanSign * 8, 230 - leanSign * 6];
+                tY = [260, 224, 192, 160, 124];
+                tWidth = 1.07;
+                tHeadTilt = leanSign * -0.1;
+                tEyeClose = 0.42;
+                tEarL = 1.5;
+                tEarR = 1.5;
+                const coilPt = quadBezier(
+                  j.startWrist,
+                  { x: j.cockWrist.x + leanSign * 14, y: j.cockWrist.y + 18 },
+                  j.cockWrist,
+                  clamp(u * 1.15, 0, 1),
+                );
+                if (isL) {
+                  tWL = coilPt;
+                  tWR = { x: 271, y: 233 };
+                  pawReachL = { x: j.targetWrist.x - coilPt.x, y: j.targetWrist.y - coilPt.y };
+                  tClawL = 1;
+                } else {
+                  tWR = coilPt;
+                  tWL = { x: 189, y: 233 };
+                  pawReachR = { x: j.targetWrist.x - coilPt.x, y: j.targetWrist.y - coilPt.y };
+                  tClawR = 1;
+                }
+              } else if (j.t < tEndHold) {
+                // Abort if hover cursor bolted far away before strike
+                if (!j.isDirectTap && !j.hitChecked && Math.hypot(liveSvgX - spX[4].v, liveSvgY - spY[4].v) > 200) {
+                  swatJob = null;
+                  forelimbsEl.dataset.swatPhase = 'idle';
+                  setState('idle');
+                } else {
+                  setState('swatting');
+                  forelimbsEl.dataset.swatPhase = 'strike';
+                  const u = clamp((j.t - tEndWind) / j.lungeDur, 0, 1);
+                  const easeU = 1 - Math.pow(1 - u, 3);
+                  tX = [230, 230 + leanSign * 3, 230 + leanSign * 8, 230 + leanSign * 14, 230 + leanSign * 16];
+                  tY = [260, 220, 181, 144, 106];
+                  tHeadTilt = leanSign * 0.16;
+                  tEyeClose = 0.32;
+                  const arcCtrl = {
+                    x: (j.cockWrist.x + j.targetWrist.x) * 0.5 + leanSign * 28,
+                    y: (j.cockWrist.y + j.targetWrist.y) * 0.5 - 16,
+                  };
+                  const pos = quadBezier(j.cockWrist, arcCtrl, j.targetWrist, easeU);
+                  const dirVec = { x: j.targetWrist.x - arcCtrl.x, y: j.targetWrist.y - arcCtrl.y };
+                  if (isL) {
+                    tWL = pos;
+                    tWR = { x: 270, y: 232 };
+                    pawReachL = dirVec;
+                    tClawL = 1;
+                  } else {
+                    tWR = pos;
+                    tWL = { x: 190, y: 232 };
+                    pawReachR = dirVec;
+                    tClawR = 1;
+                  }
+
+                  if (u >= 0.92 && !j.hitChecked) {
+                    j.hitChecked = true;
+                    const tx = j.targetWrist.x;
+                    const ty = j.targetWrist.y;
+                    const slashDeg = (Math.atan2(dirVec.y, dirVec.x) * 180) / Math.PI + 90;
+                    gsap.set(swatSlash, { x: tx, y: ty, rotation: slashDeg, scale: 0.72, autoAlpha: 1, transformOrigin: '0px 0px' });
+                    gsap.to(swatSlash, { scale: 1.25, autoAlpha: 0, duration: 0.24, ease: 'power2.out' });
+
+                    const hit = j.isDirectTap || Math.hypot(liveSvgX - tx, liveSvgY - ty) <= 40;
+                    if (hit) {
+                      caught += 1;
+                      if (catchCountEl) catchCountEl.textContent = String(caught);
+                      setHint(getStrings().swatCatch);
+                      gsap.set(swatRing, { attr: { cx: tx, cy: ty }, scale: 0.55, autoAlpha: 0.95, svgOrigin: `${tx} ${ty}` });
+                      gsap.to(swatRing, { scale: 1.75, autoAlpha: 0, duration: 0.34, ease: 'power2.out' });
+                    } else {
+                      dodged += 1;
+                      if (dodgeCountEl) dodgeCountEl.textContent = String(dodged);
+                      setHint(getStrings().swatDodge);
+                    }
+                  }
+                }
+              } else if (j.t < tEndRec) {
+                // Smooth curved recovery onto rim
+                forelimbsEl.dataset.swatPhase = 'recover';
+                const u = clamp((j.t - tEndHold) / j.recoverDur, 0, 1);
+                const easeU = u * u * (3 - 2 * u);
+                const home: Pt = { x: isL ? 200 : 260, y: 230 };
+                const arcCtrl: Pt = { x: (j.targetWrist.x + home.x) * 0.5 + leanSign * 16, y: Math.min(j.targetWrist.y, home.y) - 10 };
+                const pos = quadBezier(j.targetWrist, arcCtrl, home, easeU);
+                if (isL) {
+                  tWL = pos;
+                  pawReachL = { x: -0.15, y: 1 };
+                  tClawL = lerp(1, 0, easeU);
+                } else {
+                  tWR = pos;
+                  pawReachR = { x: 0.15, y: 1 };
+                  tClawR = lerp(1, 0, easeU);
+                }
+              } else {
+                swatJob = null;
+                forelimbsEl.dataset.swatPhase = 'idle';
                 lastSwatEnd = performance.now();
                 setState('idle');
-              },
+              }
+            }
+
+            // Integrate spine springs with staggered agility (snappier when diving/emerging)
+            const isFastDive = Boolean(diveJob && diveJob.t < 0.5);
+            const stiff = isFastDive ? [0, 320, 380, 440, 520] : [0, 160, 185, 220, 260];
+            const damp = isFastDive ? [0, 28, 29, 30, 32] : [0, 20, 20, 21, 22];
+            for (let i = 1; i <= 4; i++) {
+              stepSpring(spX[i], tX[i], stiff[i], damp[i], dt);
+              stepSpring(spY[i], tY[i], stiff[i], damp[i], dt);
+            }
+            const curHeadTilt = stepSpring(headTiltS, tHeadTilt, 210, 20, dt);
+            const curWidth = stepSpring(widthScaleS, tWidth, 160, 18, dt);
+            const curEarL = stepSpring(earPerkLS, tEarL, 190, 18, dt);
+            const curEarR = stepSpring(earPerkRS, tEarR, 190, 18, dt);
+            const curPupX = stepSpring(pupXS, tPupX, 340, 28, dt);
+            const curPupY = stepSpring(pupYS, tPupY, 340, 28, dt);
+            const curEyeClose = clamp(stepSpring(eyelidS, tEyeClose, 420, 32, dt), 0, 1);
+            const curClawL = clamp(stepSpring(clawLS, tClawL, 260, 24, dt), 0, 1);
+            const curClawR = clamp(stepSpring(clawRS, tClawR, 260, 24, dt), 0, 1);
+            const curTailLift = stepSpring(tailLiftS, tTailLift, 150, 17, dt);
+            const curArmFold = clamp(stepSpring(armFoldS, tArmFold, 180, 19, dt), 0.52, 1.0);
+
+            // Fast wrist tracking during active strike arc, soft spring on rim
+            const wStiff = swatJob || diveJob ? 520 : 210;
+            const wDamp = swatJob || diveJob ? 32 : 21;
+            const wL: Pt = { x: stepSpring(wristLX, tWL.x, wStiff, wDamp, dt), y: stepSpring(wristLY, tWL.y, wStiff, wDamp, dt) };
+            const wR: Pt = { x: stepSpring(wristRX, tWR.x, wStiff, wDamp, dt), y: stepSpring(wristRY, tWR.y, wStiff, wDamp, dt) };
+
+            // Build unified spine nodes and tangent/normal frames
+            const S: Pt[] = [0, 1, 2, 3, 4].map((i) => ({ x: spX[i].v, y: spY[i].v }));
+            const FN = computeFrames(S);
+            const W = [30, 27.5, 24.5, 21.5].map((w) => w * curWidth);
+            const WB = [19, 17, 15, 13].map((w) => w * curWidth);
+
+            // Head angle tracks neck direction + subtle curious tilt
+            const neckAngle = Math.atan2(S[4].x - S[3].x, -(S[4].y - S[3].y));
+            const headAngle = clamp(neckAngle * 0.45 + curHeadTilt, -0.42, 0.42);
+            const cosH = Math.cos(headAngle);
+            const sinH = Math.sin(headAngle);
+            const rotHead = (lx: number, ly: number): Pt => ({
+              x: S[4].x + lx * cosH - ly * sinH,
+              y: S[4].y + lx * sinH + ly * cosH,
             });
-            activeSeq = tl;
 
-            // Crouch wind-up & narrow eyes playfully
-            tl.to(character, { y: 9, scaleY: 0.94, scaleX: 1.05, duration: windupDuration, ease: 'power2.inOut' }, 0)
-              .to(eyelids, { scaleY: 0.42, duration: windupDuration * 0.8 }, 0)
-              .to(tail, { rotation: isLeft ? 14 : -14, duration: windupDuration }, 0)
-              .add(() => {
-                // Abort politely if user pulled cursor far away before lunge (unless direct tap)
-                if (!isDirectTap && Math.hypot(liveSvgX - 230, liveSvgY - 150) > 195) {
-                  tl.kill();
-                  gsap.to(character, { y: 0, scaleX: 1, scaleY: 1, duration: 0.22, ease: 'power2.out' });
-                  gsap.to(eyelids, { scaleY: 0, duration: 0.15 });
-                  gsap.to(tail, { rotation: 0, duration: 0.25 });
-                  setState('idle');
-                  return;
-                }
-                setState('swatting');
-                gsap.set(activeRimPaw, { autoAlpha: 0 });
-                gsap.set(swatArm, { autoAlpha: 1 });
-                gsap.set(swatPawTip, { scale: 1, transformOrigin: '0px 0px' });
-                syncLimb();
-              })
-              // Fast paw lunge toward cursor
-              .to(character, { y: -4, scaleY: 1.03, scaleX: 0.98, duration: 0.11, ease: 'power4.out' })
-              .to(
-                proxy,
-                {
-                  px: tx,
-                  py: ty,
-                  duration: 0.11,
-                  ease: 'power4.out',
-                  onUpdate: syncLimb,
-                },
-                '<',
-              )
-              .add(() => {
-                // Slash & hit detection at strike moment
-                gsap.set(swatSlash, {
-                  x: tx,
-                  y: ty,
-                  rotation: angleDeg,
-                  scale: 0.7,
-                  autoAlpha: 1,
-                  transformOrigin: '0px 0px',
-                });
-                gsap.to(swatSlash, { scale: 1.25, autoAlpha: 0, duration: 0.24, ease: 'power2.out' });
+            const leftBody = [0, 1, 2, 3].map((i) => ({ x: S[i].x - FN[i].nx * W[i], y: S[i].y - FN[i].ny * W[i] }));
+            const rightBody = [3, 2, 1, 0].map((i) => ({ x: S[i].x + FN[i].nx * W[i], y: S[i].y + FN[i].ny * W[i] }));
 
-                const hit = isDirectTap || Math.hypot(liveSvgX - tx, liveSvgY - ty) <= 36;
-                if (hit) {
-                  caught += 1;
-                  if (catchCountEl) catchCountEl.textContent = String(caught);
-                  setHint(getStrings().swatCatch);
-                  gsap.set(swatRing, { attr: { cx: tx, cy: ty }, scale: 0.5, autoAlpha: 0.95, svgOrigin: `${tx} ${ty}` });
-                  gsap.to(swatRing, { scale: 1.7, autoAlpha: 0, duration: 0.34, ease: 'power2.out' });
-                  gsap.fromTo(swatPawTip, { scale: 0.85 }, { scale: 1.08, duration: 0.14, yoyo: true, repeat: 1 });
-                } else {
-                  dodged += 1;
-                  if (dodgeCountEl) dodgeCountEl.textContent = String(dodged);
-                  setHint(getStrings().swatDodge);
-                }
-              })
-              .to(
-                proxy,
-                {
-                  px: shoulderX,
-                  py: shoulderY,
-                  duration: 0.22,
-                  delay: 0.08,
-                  ease: 'back.in(1.3)',
-                  onUpdate: syncLimb,
-                },
-              )
-              .to(swatArm, { autoAlpha: 0, duration: 0.08 }, '>-0.06')
-              .to(activeRimPaw, { autoAlpha: 1, duration: 0.14, ease: 'power2.out' }, '<')
-              .to(eyelids, { scaleY: 0, duration: 0.15 }, '<')
-              .to(character, { y: 0, scaleX: 1, scaleY: 1, duration: 0.26, ease: 'back.out(1.5)' }, '<')
-              .to(tail, { rotation: 0, duration: 0.28, ease: 'power2.out' }, '<');
+            const headPts: Pt[] = [
+              rotHead(-20 * curWidth, 15),
+              rotHead(-23.5, 3),
+              rotHead(-22, -8.5),
+              rotHead(-26.5, -15 + curEarL),
+              rotHead(-23.5, -24.5 + curEarL),
+              rotHead(-14.5, -18.5 + curEarL * 0.4),
+              rotHead(0, -23.5),
+              rotHead(14.5, -18.5 + curEarR * 0.4),
+              rotHead(23.5, -24.5 + curEarR),
+              rotHead(26.5, -15 + curEarR),
+              rotHead(22, -8.5),
+              rotHead(23.5, 3),
+              rotHead(20 * curWidth, 15),
+            ];
+            spineCoatEl.setAttribute('d', buildClosedSpline([...leftBody, ...headPts, ...rightBody]));
+
+            const leftBib = [0, 1, 2, 3].map((i) => ({ x: S[i].x - FN[i].nx * WB[i], y: S[i].y - FN[i].ny * WB[i] }));
+            const rightBib = [3, 2, 1, 0].map((i) => ({ x: S[i].x + FN[i].nx * WB[i], y: S[i].y + FN[i].ny * WB[i] }));
+            const headBib: Pt[] = [
+              rotHead(-14.5, 10),
+              rotHead(-16.5, 2.5),
+              rotHead(-9, -1),
+              rotHead(0, 1),
+              rotHead(9, -1),
+              rotHead(16.5, 2.5),
+              rotHead(14.5, 10),
+            ];
+            spineBibEl.setAttribute('d', buildClosedSpline([...leftBib, ...headBib, ...rightBib]));
+
+            // Update head facial elements
+            const headDeg = (headAngle * 180) / Math.PI;
+            headEl.setAttribute('transform', `translate(${fmt(S[4].x)} ${fmt(S[4].y)}) rotate(${fmt(headDeg)})`);
+            earLeftEl.setAttribute('transform', `translate(0 ${fmt(curEarL)})`);
+            earRightEl.setAttribute('transform', `translate(0 ${fmt(curEarR)})`);
+            pupilsEl.setAttribute('transform', `translate(${fmt(curPupX)} ${fmt(curPupY)})`);
+            eyelidsEl.setAttribute('transform', `translate(0 -10.5) scale(1 ${fmt(curEyeClose)}) translate(0 10.5)`);
+            noseEl.setAttribute('transform', `translate(0 ${fmt(noseSniffY)})`);
+
+            // Flexible quadratic whiskers bending with head velocity
+            const flexX = clamp(-spX[4].vel * 0.025, -4, 4);
+            const flexY = clamp(-spY[4].vel * 0.02 + noseSniffY * 1.4, -3.5, 3.5);
+            wEls[0]?.setAttribute('d', `M -16.5,5 Q -28,${fmt(2 + flexY * 0.6)} ${fmt(-38 + flexX)},${fmt(3.5 + flexY)}`);
+            wEls[1]?.setAttribute('d', `M -17,8 Q -29,${fmt(8 + flexY * 0.7)} ${fmt(-40 + flexX)},${fmt(10.5 + flexY)}`);
+            wEls[2]?.setAttribute('d', `M -15.5,10.5 Q -26,${fmt(13.5 + flexY * 0.8)} ${fmt(-35 + flexX)},${fmt(17 + flexY)}`);
+            wEls[3]?.setAttribute('d', `M 16.5,5 Q 28,${fmt(2 + flexY * 0.6)} ${fmt(38 + flexX)},${fmt(3.5 + flexY)}`);
+            wEls[4]?.setAttribute('d', `M 17,8 Q 29,${fmt(8 + flexY * 0.7)} ${fmt(40 + flexX)},${fmt(10.5 + flexY)}`);
+            wEls[5]?.setAttribute('d', `M 15.5,10.5 Q 26,${fmt(13.5 + flexY * 0.8)} ${fmt(35 + flexX)},${fmt(17 + flexY)}`);
+
+            // Update 5-node wave tail anchored to lower spine S1
+            const tailBaseX = S[1].x + 18;
+            const tailBaseY = S[1].y + 4;
+            const tailFlip = -dxNorm * 8;
+            const swayAmp = 4.2 + Math.min(Math.abs(spX[3].vel) * 0.03, 5);
+            const T: Pt[] = [
+              { x: tailBaseX, y: tailBaseY },
+              {
+                x: tailBaseX + 26 + tailFlip * 0.2,
+                y: tailBaseY - 8 - curTailLift * 0.3 + Math.sin(elapsed * 2.5 - 0.5) * swayAmp * 0.4,
+              },
+              {
+                x: tailBaseX + 50 + tailFlip * 0.5 + Math.cos(elapsed * 2.5 - 1.1) * swayAmp * 0.45,
+                y: tailBaseY - 26 - curTailLift * 0.65 + Math.sin(elapsed * 2.5 - 1.1) * swayAmp * 0.7,
+              },
+              {
+                x: tailBaseX + 64 + tailFlip * 0.75 + Math.cos(elapsed * 2.5 - 1.8) * swayAmp * 0.7,
+                y: tailBaseY - 51 - curTailLift * 0.88 + Math.sin(elapsed * 2.5 - 1.8) * swayAmp * 0.85,
+              },
+              {
+                x: tailBaseX + 69 + tailFlip + Math.sin(elapsed * 2.5 - 2.4) * swayAmp * 1.1,
+                y: tailBaseY - 77 - curTailLift + Math.cos(elapsed * 2.5 - 2.4) * swayAmp * 0.75,
+              },
+            ];
+            const TN = computeFrames(T);
+            const TW = [12.5, 11.2, 9.2, 6.5, 2.2];
+            tailCoatEl.setAttribute(
+              'd',
+              buildClosedSpline([
+                ...T.map((p, i) => ({ x: p.x - TN[i].nx * TW[i], y: p.y - TN[i].ny * TW[i] })),
+                { x: T[4].x + TN[4].tx * 3, y: T[4].y + TN[4].ty * 3 },
+                ...T.map((p, i) => ({ x: p.x + TN[i].nx * TW[i], y: p.y + TN[i].ny * TW[i] })).reverse(),
+              ]),
+            );
+            const TGW = [3.8, 3.4, 2.6, 1.4];
+            tailGleamEl.setAttribute(
+              'd',
+              buildClosedSpline([
+                ...T.slice(1).map((p, idx) => {
+                  const i = idx + 1;
+                  return { x: p.x - TN[i].nx * (TGW[idx] - 0.8), y: p.y - TN[i].ny * (TGW[idx] - 0.8) };
+                }),
+                ...T.slice(1)
+                  .map((p, idx) => {
+                    const i = idx + 1;
+                    return { x: p.x + TN[i].nx * (TGW[idx] + 1.4), y: p.y + TN[i].ny * (TGW[idx] + 1.4) };
+                  })
+                  .reverse(),
+              ]),
+            );
+
+            // Update 2-Bone IK forelimbs anchored to shoulder node S3
+            if (clipArms) {
+              forelimbsEl.setAttribute('clip-path', 'url(#stoat-burrow-clip)');
+            } else {
+              forelimbsEl.removeAttribute('clip-path');
+            }
+
+            const shL: Pt = { x: S[3].x - FN[3].nx * (15 * curWidth), y: S[3].y + 4 };
+            const shR: Pt = { x: S[3].x + FN[3].nx * (15 * curWidth), y: S[3].y + 4 };
+            const geoL = buildLimbGeometry(shL, wL, true, pawReachL, curArmFold);
+            const geoR = buildLimbGeometry(shR, wR, false, pawReachR, curArmFold);
+
+            leftParts.fill?.setAttribute('d', geoL.coat);
+            leftParts.cream?.setAttribute('d', geoL.cream);
+            leftParts.edge?.setAttribute('d', geoL.edge);
+            if (leftParts.pads) {
+              leftParts.pads.setAttribute(
+                'transform',
+                `translate(${fmt(geoL.padCenter.x)} ${fmt(geoL.padCenter.y)}) rotate(${fmt(geoL.padDeg)}) scale(${fmt(0.4 + 0.6 * curClawL)})`,
+              );
+              leftParts.pads.setAttribute('opacity', fmt(curClawL));
+            }
+
+            rightParts.fill?.setAttribute('d', geoR.coat);
+            rightParts.cream?.setAttribute('d', geoR.cream);
+            rightParts.edge?.setAttribute('d', geoR.edge);
+            if (rightParts.pads) {
+              rightParts.pads.setAttribute(
+                'transform',
+                `translate(${fmt(geoR.padCenter.x)} ${fmt(geoR.padCenter.y)}) rotate(${fmt(geoR.padDeg)}) scale(${fmt(0.4 + 0.6 * curClawR)})`,
+              );
+              rightParts.pads.setAttribute('opacity', fmt(curClawR));
+            }
           };
+
+          const onTick = (_time: number, deltaMs: number) => {
+            if (!root.isConnected) {
+              mm.revert();
+              return;
+            }
+            if (paused) return;
+            const dt = Math.min(Math.max(deltaMs / 1000, 0.004), 0.033);
+            renderFrame(dt);
+          };
+
+          gsap.ticker.add(onTick);
 
           const handlePointerMove = (e: PointerEvent) => {
             if (paused) return;
@@ -697,10 +1201,11 @@ const initial = copy[locale];
             const pt = toSvgCoords(e.clientX, e.clientY);
             liveSvgX = pt.x;
             liveSvgY = pt.y;
+            pointerActive = true;
 
             let speed = 0;
             if (lastClientX !== null && lastClientY !== null) {
-              const dt = Math.max(now - lastTime, 6);
+              const dt = Math.max(now - lastMoveTime, 6);
               const movePx = Math.hypot(e.clientX - lastClientX, e.clientY - lastClientY);
               if (movePx >= 26) {
                 speed = (movePx / dt) * 1000;
@@ -708,35 +1213,34 @@ const initial = copy[locale];
             }
             lastClientX = e.clientX;
             lastClientY = e.clientY;
-            lastTime = now;
+            lastMoveTime = now;
 
-            const distToFace = Math.hypot(pt.x - 230, pt.y - 145);
+            const distToFace = Math.hypot(pt.x - spX[4].v, pt.y - (spY[4].v + 12));
 
-            // 1. Sudden rapid swipe near burrow -> startle & hide!
-            if (speed > 1250 && distToFace < 340 && state !== 'hiding' && state !== 'swatting') {
+            // 1. Sudden rapid swipe near burrow -> startle & wave dive
+            if (speed > 1250 && distToFace < 340 && state !== 'hiding') {
               startleHide();
               return;
             }
 
-            if (state !== 'idle') return;
+            if (state === 'hiding' || state === 'peeking' || state === 'stalking' || state === 'swatting') {
+              return;
+            }
 
-            // 2. Smooth head/eyes tracking toward pointer
-            const dxNorm = gsap.utils.clamp(-1, 1, (pt.x - 230) / 180);
-            const dyNorm = gsap.utils.clamp(-1, 1, (pt.y - 125) / 140);
+            // 2. High pointer triggers tall mustelid lookout stance ("periscope")
+            const inPeriscopeZone = pt.y < 96 && Math.abs(pt.x - 230) < 185;
+            if (inPeriscopeZone) {
+              if (state !== 'periscope') {
+                setState('periscope');
+                setHint(getStrings().periscopeHint);
+              }
+            } else if (state === 'periscope') {
+              setState('idle');
+              setHint(getStrings().idleHint);
+            }
 
-            qTorsoX(dxNorm * 5);
-            qTorsoRot(dxNorm * 4);
-            qHeadX(dxNorm * 6);
-            qHeadY(dyNorm * 3.5);
-            qHeadRot(dxNorm * 7);
-            qPupilX(dxNorm * 5.2);
-            qPupilY(dyNorm * 3.2);
-            qEarL(dxNorm * 5 - Math.abs(dxNorm) * 4);
-            qEarR(dxNorm * 5 + Math.abs(dxNorm) * 4);
-            qTailBase(-dxNorm * 8);
-
-            // 3. Pointer lingered gently close to burrow -> pounce & swat paw!
-            if (distToFace < 126 && now - lastSwatEnd > 650) {
+            // 3. Gentle close linger near rim/cheeks -> coil & curved IK swat
+            if (!inPeriscopeZone && speed < 480 && distToFace < 118 && now - lastSwatEnd > 700) {
               executeSwat(pt.x, pt.y, false);
             }
           };
@@ -746,45 +1250,50 @@ const initial = copy[locale];
             const pt = toSvgCoords(e.clientX, e.clientY);
             liveSvgX = pt.x;
             liveSvgY = pt.y;
-            if (state === 'idle' || state === 'stalking') {
+            pointerActive = true;
+            if (state === 'idle' || state === 'periscope' || state === 'stalking') {
               executeSwat(pt.x, pt.y, true);
             } else if (state === 'peeking') {
               startleHide();
             }
           };
 
-          const handlePauseClick = () => {
+          const handlePointerLeave = () => {
+            pointerActive = false;
+            lastClientX = null;
+            lastClientY = null;
+            if (state === 'periscope') {
+              setState('idle');
+              setHint(getStrings().idleHint);
+            }
+          };
+
+          const togglePause = () => {
             paused = !paused;
             root.dataset.burrowPaused = paused ? 'true' : 'false';
             const s = getStrings();
             if (pauseBtn) pauseBtn.textContent = paused ? s.resumeLabel : s.pauseLabel;
             if (paused) {
-              activeSeq?.kill();
-              blinkTl.pause();
-              swayTl.pause();
-              hideAllSwatArm();
-              gsap.to([character, torso, head, tail, pupils], { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, duration: 0.2 });
-              gsap.set(eyelids, { scaleY: 0 });
-              setState('idle');
               setHint(s.pausedHint);
             } else {
-              blinkTl.play();
-              swayTl.play();
-              setHint(s.idleHint);
+              lastClientX = null;
+              lastClientY = null;
+              setHint(state === 'periscope' ? s.periscopeHint : s.idleHint);
             }
           };
 
-          window.addEventListener('pointermove', handlePointerMove, { passive: true });
-          svg.addEventListener('pointerdown', handleStageClick);
-          pauseBtn?.addEventListener('click', handlePauseClick);
+          const stageScope = root.closest('section') || root;
+          stageScope.addEventListener('pointermove', handlePointerMove as EventListener);
+          stageScope.addEventListener('pointerleave', handlePointerLeave);
+          svg.addEventListener('click', handleStageClick as EventListener);
+          pauseBtn?.addEventListener('click', togglePause);
 
           return () => {
-            window.removeEventListener('pointermove', handlePointerMove);
-            svg.removeEventListener('pointerdown', handleStageClick);
-            pauseBtn?.removeEventListener('click', handlePauseClick);
-            activeSeq?.kill();
-            blinkTl.kill();
-            swayTl.kill();
+            gsap.ticker.remove(onTick);
+            stageScope.removeEventListener('pointermove', handlePointerMove as EventListener);
+            stageScope.removeEventListener('pointerleave', handlePointerLeave);
+            svg.removeEventListener('click', handleStageClick as EventListener);
+            pauseBtn?.removeEventListener('click', togglePause);
           };
         },
       );
@@ -792,4 +1301,5 @@ const initial = copy[locale];
   }
 
   initStoatBurrows();
+  document.addEventListener('astro:page-load', initStoatBurrows);
 </script>
