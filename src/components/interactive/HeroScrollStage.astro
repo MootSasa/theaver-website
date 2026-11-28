@@ -11,16 +11,16 @@ const { locale } = Astro.props;
 const alt =
   locale === 'ru'
     ? {
-        desktop: 'Окно Theaver на компьютере: список чатов, диалог и панель тредов',
+        desktop: 'Окно Theaver на компьютере: список чатов, личный диалог и групповой чат рядом',
         chats: 'Левая панель Theaver со списком чатов и папок',
-        dialog: 'Центральный диалог с сообщениями и медиа в Theaver',
-        inspector: 'Правая боковая панель профиля и обсуждений в Theaver',
+        dialog: 'Личный диалог с Кирой в окне Theaver',
+        inspector: 'Соседний групповой чат «Крыша и винил» в окне Theaver',
       }
     : {
-        desktop: 'Theaver desktop workspace with chat list, conversation, and side panel',
+        desktop: 'Theaver desktop workspace with chat list, direct conversation, and group chat side-by-side',
         chats: 'Theaver left chat list and folder pane',
-        dialog: 'Theaver central active conversation pane',
-        inspector: 'Theaver right thread and profile inspector pane',
+        dialog: 'Theaver direct conversation pane with Kira',
+        inspector: 'Theaver adjacent Weekend Rooftop group chat pane',
       };
 ---
 
@@ -38,7 +38,7 @@ const alt =
 
   <!-- 3-pane composited desktop stage (looks identical to unified window at rest, fans out cleanly on scroll) -->
   <div class="hero-stage-desktop hidden lg:block">
-    <div class="hero-stage-window mx-auto grid max-w-[1040px] grid-cols-[320fr_580fr_300fr] items-stretch overflow-visible rounded-[var(--radius-frame)] border border-[var(--border-hairline)] bg-[var(--bg-deep)] shadow-[var(--frame-shadow)]">
+    <div class="hero-stage-window mx-auto grid max-w-[1040px] grid-cols-[320fr_441fr_439fr] items-stretch overflow-visible rounded-[var(--radius-frame)] border border-[var(--border-hairline)] bg-[var(--bg-deep)] shadow-[var(--frame-shadow)]">
       <div class="hero-pane hero-pane-left overflow-hidden rounded-l-[var(--radius-frame)] border-r border-[var(--border-hairline)]">
         <ScreenshotFrame
           name="hero-pane-chats"
@@ -55,7 +55,7 @@ const alt =
           name="hero-pane-dialog"
           locale={locale}
           alt={alt.dialog}
-          width={580}
+          width={441}
           height={750}
           priority={true}
           framed={false}
@@ -67,7 +67,7 @@ const alt =
           name="hero-pane-inspector"
           locale={locale}
           alt={alt.inspector}
-          width={300}
+          width={439}
           height={750}
           framed={false}
         />
