@@ -20,8 +20,8 @@ const miniAppRendersDir =
 const SCENES = {
   'hero-desktop': { width: 1200, height: 750 },
   'hero-pane-chats': { width: 320, height: 750 },
-  'hero-pane-dialog': { width: 580, height: 750 },
-  'hero-pane-inspector': { width: 300, height: 750 },
+  'hero-pane-dialog': { width: 441, height: 750 },
+  'hero-pane-inspector': { width: 439, height: 750 },
   'chats-mobile': { width: 390, height: 780 },
   'calls-stream': { width: 880, height: 550 },
   'bots-miniapp': { width: 880, height: 550 },
@@ -31,8 +31,8 @@ const SCENES = {
 
 const HERO_PANE_SLICES = [
   { name: 'hero-pane-chats', left: 0, top: 0, width: 640, height: 1500 },
-  { name: 'hero-pane-dialog', left: 640, top: 0, width: 1160, height: 1500 },
-  { name: 'hero-pane-inspector', left: 1800, top: 0, width: 600, height: 1500 },
+  { name: 'hero-pane-dialog', left: 640, top: 0, width: 882, height: 1500 },
+  { name: 'hero-pane-inspector', left: 1522, top: 0, width: 878, height: 1500 },
 ];
 
 const ROOT_COMPAT_SCENES = ['hero-desktop', 'chats-mobile', 'calls-stream'];
@@ -361,7 +361,47 @@ async function exportResizerAssets() {
     await assertEncodedFile(dstPath, width, height, 512);
   }
 
-  console.log(`[OK] Exported and verified ${specs.length} fluid pane-resizer assets.`);
+  const wallpaperSpecs = [
+    {
+      srcRel: path.join('wallpapers', 'science', 'science_1.svg'),
+      dstName: 'wallpaper-light.webp',
+      bgHex: '#DCEAF6',
+      doodleHex: '#0088CC',
+      doodleOpacity: '0.14',
+    },
+    {
+      srcRel: path.join('wallpapers', 'space', 'space_1.svg'),
+      dstName: 'wallpaper-dark.webp',
+      bgHex: '#141922',
+      doodleHex: '#5CB8E6',
+      doodleOpacity: '0.12',
+    },
+  ];
+
+  const rawGroupMarker =
+    '<g fill="#000000" fill-opacity="1" stroke="#000000" stroke-opacity="1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">';
+
+  for (const wp of wallpaperSpecs) {
+    const svgPath = path.join(frontendRoot, 'assets', wp.srcRel);
+    const rawSvg = await fs.readFile(svgPath, 'utf8');
+    if (!rawSvg.includes(rawGroupMarker)) {
+      throw new Error(`Unexpected SVG wrapper structure in ${svgPath}`);
+    }
+    const tintedSvg = rawSvg.replace(
+      rawGroupMarker,
+      `<rect width="1024" height="1024" fill="${wp.bgHex}" />\n  <g fill="${wp.doodleHex}" fill-opacity="${wp.doodleOpacity}" stroke="${wp.doodleHex}" stroke-opacity="${wp.doodleOpacity}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">`,
+    );
+    const dstPath = path.join(resizerDir, wp.dstName);
+    await sharp(Buffer.from(tintedSvg, 'utf8'))
+      .resize(720, 720, { fit: 'fill', kernel: sharp.kernel.lanczos3 })
+      .webp({ quality: 88 })
+      .toFile(dstPath);
+    await assertEncodedFile(dstPath, 720, 720, 1024);
+  }
+
+  console.log(
+    `[OK] Exported and verified ${specs.length} fluid pane-resizer assets + ${wallpaperSpecs.length} seamless wallpaper tiles.`,
+  );
 }
 
 async function main() {

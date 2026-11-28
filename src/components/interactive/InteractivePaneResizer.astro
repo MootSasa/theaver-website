@@ -1,6 +1,4 @@
 ---
-import Icon from '../Icon.astro';
-import ScreenshotFrame from '../ScreenshotFrame.astro';
 import type { Locale } from '../../lib/i18n';
 
 interface Props {
@@ -12,939 +10,1375 @@ const isRu = locale === 'ru';
 
 const c = isRu
   ? {
-      hint: 'Потяни перегородку или нажми ← → с клавиатуры',
+      hint: 'Потяни перегородку · двойной клик меняет чаты местами',
+      ariaGroup: 'Расположение открытых чатов',
       presets: [
-        { id: 'balanced', label: 'Все три панели', left: 27, right: 25 },
-        { id: 'focus', label: 'Фокус на чате', left: 21, right: 19 },
-        { id: 'sidebar', label: 'Широкие списки', left: 34, right: 29 },
+        { id: 'side-by-side', label: 'Два чата рядом' },
+        { id: 'wide-chat', label: 'Фокус на диалоге' },
+        { id: 'vertical', label: 'Вертикальный сплит' },
+        { id: 'single', label: 'Один широкий чат' },
       ],
       leftHandleLabel: 'Ширина списка чатов',
-      rightHandleLabel: 'Ширина боковой панели',
-      paneChats: 'Чаты',
-      paneDialog: 'Диалог',
-      paneInspector: 'Профиль',
+      chatHandleLabel: 'Граница между открытыми чатами',
+      theaverBrand: 'Theaver',
+      focusKiraLabel: 'Открыть диалог: Кира Волкова',
+      focusGroupLabel: 'Открыть групповой чат: Крыша и винил',
       kiraName: 'Кира Волкова',
       kiraFirst: 'Кира',
-      online: 'в сети',
+      kiraOnline: 'в сети',
+      groupName: 'Крыша и винил',
+      groupMembers: '6 участников, 4 в сети',
       today: 'Сегодня',
-      quoteText: 'не забудь плёнку для камеры ✨',
-      replyText: 'Уже в лифте, захватил две катушки Kodak Gold!',
-      photoCaption: 'Смотри какой свет сейчас над городом!',
-      latestText: 'Круто, заняли столик у края крыши 🙌',
+      quoteKira: 'не забудь плёнку для камеры ✨',
+      kiraReply103: 'Уже в лифте, захватил две катушки Kodak Gold!',
+      kiraPhotoCaption: 'Смотри какой свет сейчас над городом!',
+      kiraPhotoAlt: 'Терраса на закате в диалоге с Кирой Волковой',
+      kiraLatest: 'Круто, заняли столик у края крыши 🙌',
       messagePlaceholder: 'Сообщение',
-      usernameLabel: 'имя пользователя',
-      bioLabel: 'о себе',
-      bioText: 'снимаю на плёнку • винил и крыши по пятницам ✨',
-      mediaTab: 'Медиа',
+      playVoiceLabel: 'Воспроизвести голосовое сообщение',
+      lenaName: 'Лена Морозова',
+      lenaText: 'Записала! И взяла стаканчики и пару гирлянд на случай, если станет прохладно.',
+      sofaName: 'Софа Ларина',
+      sofaText: 'Плейлист на закат собрала — две пластинки фанка и инди-электроника 💿',
+      sofaReplyPreview: 'Плейлист на закат собрала — две пластинки фанка...',
+      kiraGroupText: 'Мы уже наверху, гирлянды зажгли и пледы разложили ✨',
+      myGroupReply: 'Идеально, поднимаюсь с катушками плёнки!',
+      maksName: 'Макс Чернов',
+      maksGroupText: 'Беру проектор и акустику, через 10 минут у входа 🔊',
+      modeLabels: {
+        horizontal: 'Список + 2 чата рядом',
+        vertical: 'Список + 2 чата друг над другом',
+        single: 'Список + 1 широкий чат',
+      },
+      paneKiraShort: 'Кира',
+      paneGroupShort: 'Крыша',
+      chatsLabel: 'Чаты',
     }
   : {
-      hint: 'Drag either divider or use ← → arrow keys',
+      hint: 'Drag any divider · double-click to swap chats',
+      ariaGroup: 'Workspace pane presets',
       presets: [
-        { id: 'balanced', label: 'All 3 panes', left: 27, right: 25 },
-        { id: 'focus', label: 'Wide chat', left: 21, right: 19 },
-        { id: 'sidebar', label: 'Spacious lists', left: 34, right: 29 },
+        { id: 'side-by-side', label: 'Two chats side-by-side' },
+        { id: 'wide-chat', label: 'Wide primary chat' },
+        { id: 'vertical', label: 'Stacked vertical split' },
+        { id: 'single', label: 'Single wide chat' },
       ],
       leftHandleLabel: 'Chat list width',
-      rightHandleLabel: 'Inspector panel width',
-      paneChats: 'Chats',
-      paneDialog: 'Conversation',
-      paneInspector: 'Profile',
+      chatHandleLabel: 'Split divider between open chats',
+      theaverBrand: 'Theaver',
+      focusKiraLabel: 'Focus conversation with Kira Volkova',
+      focusGroupLabel: 'Focus group chat Weekend Rooftop',
       kiraName: 'Kira Volkova',
       kiraFirst: 'Kira',
-      online: 'online',
+      kiraOnline: 'online',
+      groupName: 'Weekend Rooftop',
+      groupMembers: '6 members, 4 online',
       today: 'Today',
-      quoteText: 'don’t forget extra 35mm film ✨',
-      replyText: 'On my way up — grabbed two rolls of Kodak Gold!',
-      photoCaption: 'Look at this skyline glow right now!',
-      latestText: 'Awesome, saved us a table by the railing 🙌',
+      quoteKira: 'don’t forget extra 35mm film ✨',
+      kiraReply103: 'On my way up — grabbed two rolls of Kodak Gold!',
+      kiraPhotoCaption: 'Look at this skyline glow right now!',
+      kiraPhotoAlt: 'Rooftop golden hour table photo shared by Kira Volkova',
+      kiraLatest: 'Awesome, saved us a table by the railing 🙌',
       messagePlaceholder: 'Message',
-      usernameLabel: 'username',
-      bioLabel: 'bio',
-      bioText: '35mm film • vinyl nights & friday rooftops ✨',
-      mediaTab: 'Media',
+      playVoiceLabel: 'Play voice message',
+      lenaName: 'Lena Morozova',
+      lenaText: 'Got it! Also packed cups and an extra warm light strand in case it gets breezy.',
+      sofaName: 'Sofa Larina',
+      sofaText: 'Sunset crate is ready — two funk records and warm synth-pop 💿',
+      sofaReplyPreview: 'Sunset crate is ready — two funk records and wa...',
+      kiraGroupText: 'Already upstairs — string lights are on and blankets are out ✨',
+      myGroupReply: 'Perfect, heading up with the film rolls!',
+      maksName: 'Maks Chernov',
+      maksGroupText: 'Bringing projector + speakers, ten minutes out 🔊',
+      modeLabels: {
+        horizontal: 'List + 2 chats side-by-side',
+        vertical: 'List + 2 stacked chats',
+        single: 'List + 1 wide chat',
+      },
+      paneKiraShort: 'Kira',
+      paneGroupShort: 'Rooftop',
+      chatsLabel: 'Chats',
     };
 
 const chatRows = isRu
   ? [
       {
+        chatId: 'saved',
         name: 'Избранное',
         avatar: '/screenshots/resizer-assets/artem.webp',
+        prefix: '',
         preview: 'Билеты на крышу и винил 🎵',
         time: '13:30',
         pin: true,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'kira',
         name: 'Кира Волкова',
         avatar: '/screenshots/resizer-assets/kira.webp',
+        prefix: '',
         preview: 'Круто, заняли столик у края крыши 🙌',
         time: '18:42',
         pin: true,
-        unread: 0,
-        online: true,
-        activeCall: false,
-        selected: true,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: true,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'group',
         name: 'Крыша и винил',
         avatar: '/screenshots/resizer-assets/group-weekend.webp',
+        prefix: 'Макс Чернов: ',
         preview: 'Беру проектор и акустику',
         time: '18:39',
         pin: true,
-        unread: 3,
-        online: false,
-        activeCall: true,
-        selected: false,
         group: true,
         channel: false,
-        bot: false,
         verified: false,
-        sender: 'Максим',
+        bot: false,
+        online: false,
+        activeCall: true,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'bot',
         name: 'Pulse Events',
         avatar: '/screenshots/resizer-assets/bot-pulse.webp',
+        prefix: '',
         preview: 'Опрос «Суббота на крыше» обновлён: 5/6',
         time: '18:25',
         pin: false,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: true,
         verified: true,
-        sender: '',
+        bot: true,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'sofa',
         name: 'Софа Ларина',
         avatar: '/screenshots/resizer-assets/sofa.webp',
+        prefix: '',
         preview: 'Голосовое сообщение',
         time: '18:18',
         pin: false,
-        unread: 1,
-        online: true,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: true,
+        activeCall: false,
+        unread: 1,
+        previewAccent: true,
       },
       {
+        chatId: 'vinyl',
         name: 'Ночной винил',
         avatar: '/screenshots/resizer-assets/channel-vinyl.webp',
+        prefix: '',
         preview: 'Новый микс на 128 BPM уже в ленте',
         time: '17:50',
         pin: false,
-        unread: 4,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: true,
-        bot: false,
         verified: true,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 4,
+        previewAccent: false,
       },
       {
+        chatId: 'maksim',
         name: 'Макс Чернов',
         avatar: '/screenshots/resizer-assets/maksim.webp',
+        prefix: '',
         preview: 'Подтвердил бронь, буду к восьми',
         time: '17:15',
         pin: false,
-        unread: 0,
-        online: true,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: true,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'lena',
         name: 'Лена Морозова',
         avatar: '/screenshots/resizer-assets/lena.webp',
+        prefix: '',
         preview: 'Скинула исходники в общие фото 📸',
         time: '15:40',
         pin: false,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'danil',
         name: 'Данил Орлов',
         avatar: '/screenshots/resizer-assets/danil.webp',
+        prefix: '',
         preview: 'Глянем новый геймплей в 1080p60?',
         time: '14:05',
         pin: false,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
     ]
   : [
       {
+        chatId: 'saved',
         name: 'Saved Messages',
         avatar: '/screenshots/resizer-assets/artem.webp',
+        prefix: '',
         preview: 'Rooftop passes & vinyl list 🎵',
         time: '13:30',
         pin: true,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'kira',
         name: 'Kira Volkova',
         avatar: '/screenshots/resizer-assets/kira.webp',
+        prefix: '',
         preview: 'Awesome, saved us a table by the railing 🙌',
         time: '18:42',
         pin: true,
-        unread: 0,
-        online: true,
-        activeCall: false,
-        selected: true,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: true,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'group',
         name: 'Weekend Rooftop',
         avatar: '/screenshots/resizer-assets/group-weekend.webp',
+        prefix: 'Maks Chernov: ',
         preview: 'Bringing projector + speakers',
         time: '18:39',
         pin: true,
-        unread: 3,
-        online: false,
-        activeCall: true,
-        selected: false,
         group: true,
         channel: false,
-        bot: false,
         verified: false,
-        sender: 'Maksim',
+        bot: false,
+        online: false,
+        activeCall: true,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'bot',
         name: 'Pulse Events',
         avatar: '/screenshots/resizer-assets/bot-pulse.webp',
-        preview: 'Poll "Rooftop Saturday" updated: 5 of 6',
+        prefix: '',
+        preview: 'Poll "Rooftop Saturday" updated: 5/6',
         time: '18:25',
         pin: false,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: true,
         verified: true,
-        sender: '',
+        bot: true,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'sofa',
         name: 'Sofa Larina',
         avatar: '/screenshots/resizer-assets/sofa.webp',
+        prefix: '',
         preview: 'Voice message',
         time: '18:18',
         pin: false,
-        unread: 1,
-        online: true,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: true,
+        activeCall: false,
+        unread: 1,
+        previewAccent: true,
       },
       {
+        chatId: 'vinyl',
         name: 'Midnight Vinyl',
         avatar: '/screenshots/resizer-assets/channel-vinyl.webp',
+        prefix: '',
         preview: 'Fresh late-night 128 BPM crate dig',
         time: '17:50',
         pin: false,
-        unread: 4,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: true,
-        bot: false,
         verified: true,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 4,
+        previewAccent: false,
       },
       {
+        chatId: 'maksim',
         name: 'Maks Chernov',
         avatar: '/screenshots/resizer-assets/maksim.webp',
+        prefix: '',
         preview: 'Confirmed booking, arriving at 8',
         time: '17:15',
         pin: false,
-        unread: 0,
-        online: true,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: true,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'lena',
         name: 'Lena Morozova',
         avatar: '/screenshots/resizer-assets/lena.webp',
+        prefix: '',
         preview: 'Sent raw film scans to shared media 📸',
         time: '15:40',
         pin: false,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
       {
+        chatId: 'danil',
         name: 'Danil Orlov',
         avatar: '/screenshots/resizer-assets/danil.webp',
+        prefix: '',
         preview: 'Up for a 1080p60 co-op stream?',
         time: '14:05',
         pin: false,
-        unread: 0,
-        online: false,
-        activeCall: false,
-        selected: false,
         group: false,
         channel: false,
-        bot: false,
         verified: false,
-        sender: '',
+        bot: false,
+        online: false,
+        activeCall: false,
+        unread: 0,
+        previewAccent: false,
       },
     ];
 
-const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11, 20, 26, 24, 15, 13, 19, 14, 9];
+const voiceWaveform = [
+  6, 11, 18, 26, 20, 14, 24, 30, 27, 19, 12, 22, 29, 24, 17, 11, 21, 28, 25, 16, 13, 20, 15, 9,
+];
 ---
 
 <div
-  class="pane-resizer-widget"
+  class="w-full select-none"
   data-pane-resizer
-  style="--pane-left: 27%; --pane-right: 25%;"
+  data-mode="horizontal"
+  data-focused="kira"
+  data-swapped="0"
+  data-left-pct="29"
+  data-chat-split-pct="50"
+  data-vert-split-pct="50"
+  data-label-chats={c.chatsLabel}
+  data-label-kira={c.paneKiraShort}
+  data-label-group={c.paneGroupShort}
+  data-label-h={c.modeLabels.horizontal}
+  data-label-v={c.modeLabels.vertical}
+  data-label-s={c.modeLabels.single}
+  style="--pr-left: 29%; --pr-chat-split: 50%; --pr-vert-split: 50%;"
 >
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-2" role="group" aria-label={c.hint}>
-      {c.presets.map((p, idx) => (
+  <!-- Top preset & readout controls -->
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label={c.ariaGroup}>
+      {c.presets.map((preset, idx) => (
         <button
           type="button"
-          data-pane-preset
-          data-left={p.left}
-          data-right={p.right}
+          data-pane-preset={preset.id}
           aria-pressed={idx === 0 ? 'true' : 'false'}
           class:list={[
-            'rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors duration-150',
+            'rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors',
             idx === 0
               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-              : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+              : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]',
           ]}
         >
-          {p.label}
+          {preset.label}
         </button>
       ))}
     </div>
 
-    <div class="flex items-center gap-2 text-[12.5px] text-[var(--text-muted)]">
-      <Icon name="sliders" size={14} class="text-[var(--accent)]" />
+    <div class="flex items-center gap-3 text-[12px] text-[var(--text-muted)]">
       <span>{c.hint}</span>
+      <span class="tabular hidden font-mono text-[11.5px] text-[var(--text-secondary)] sm:inline" data-pane-readout>
+        {`${c.chatsLabel} 29% · ${c.paneKiraShort} 36% · ${c.paneGroupShort} 35%`}
+      </span>
     </div>
   </div>
 
-  <!-- Interactive 3-Pane Window -->
-  <div
-    class="relative hidden overflow-hidden rounded-[var(--radius-frame)] border border-[var(--border-hairline)] bg-[var(--bg-deep)] shadow-[var(--frame-shadow)] md:block"
-    data-pane-stage
-  >
-    <div class="flex h-9 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 text-[12px] text-[var(--text-muted)]">
-      <div class="flex items-center gap-2">
-        <span class="h-2.5 w-2.5 rounded-full bg-[var(--negative)] opacity-75" aria-hidden="true"></span>
-        <span class="h-2.5 w-2.5 rounded-full bg-[var(--brand-gold)] opacity-85" aria-hidden="true"></span>
-        <span class="h-2.5 w-2.5 rounded-full bg-[var(--positive)] opacity-75" aria-hidden="true"></span>
-        <span class="ml-2 font-semibold text-[var(--text-primary)]">Theaver Desktop</span>
-      </div>
-      <div class="tabular font-mono text-[11.5px]" data-pane-readout>
-        {c.paneChats} 27% · {c.paneDialog} 48% · {c.paneInspector} 25%
-      </div>
-    </div>
-
-    <div class="pr-workspace flex h-[520px] w-full select-none items-stretch lg:h-[560px]">
-      <!-- Pane 1: MainScreen (Chat List) -->
-      <div class="pr-pane pr-pane-left" data-pane-col="left">
-        <div class="pr-floating-top pr-floating-top-left">
-          <span class="pr-left-spacer" aria-hidden="true"></span>
-          <div class="pr-glass-pill pr-brand-pill">Theaver</div>
-          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="5.5" r="1.7" />
-              <circle cx="12" cy="12" r="1.7" />
-              <circle cx="12" cy="18.5" r="1.7" />
+  <!-- Horizontal scroll wrapper so narrow viewports keep desktop panes at authentic widths -->
+  <div class="pr-stage-scroller">
+    <div
+      class="pr-workspace"
+      data-pane-stage
+    >
+      <!-- PANE 1: Real MainScreen (pinned chat list) -->
+      <div class="pr-tile-region pr-pane-left" data-pane="left">
+        <!-- Floating ChatListAdaptiveTopBar -->
+        <div class="pr-list-topbar" aria-hidden="true">
+          <div class="pr-list-topbar-spacer"></div>
+          <div class="pr-glass-pill pr-brand-pill">{c.theaverBrand}</div>
+          <div class="pr-glass-circle pr-circle-44">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="4" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="12" cy="12" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="12" cy="20" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
             </svg>
           </div>
         </div>
 
-        <div class="pr-chat-list">
-          {chatRows.map((row) => (
-            <div class:list={['pr-chat-row', row.selected && 'is-selected']}>
-              <div class:list={['pr-row-avatar-wrap', row.activeCall && 'has-active-call']}>
-                <img
-                  src={row.avatar}
-                  alt={row.name}
-                  width="40"
-                  height="40"
-                  loading="lazy"
-                  decoding="async"
-                  class="pr-row-avatar"
-                />
-                {row.online && <span class="pr-online-dot" aria-hidden="true"></span>}
-                {row.activeCall && (
-                  <span class="pr-call-badge" aria-hidden="true">
-                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
-                      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                    </svg>
-                  </span>
-                )}
-              </div>
+        <!-- 9 Real ChatListTileItems -->
+        <div class="pr-chat-list" role="listbox" aria-label={c.chatsLabel}>
+          {chatRows.map((row) => {
+            const isKira = row.chatId === 'kira';
+            const isGroup = row.chatId === 'group';
+            const isInteractive = isKira || isGroup;
+            const tileState = isKira ? 'focused' : isGroup ? 'open' : 'none';
 
-              <div class="pr-row-body">
-                <div class="pr-row-top">
-                  <div class="pr-row-title-wrap">
+            return isInteractive ? (
+              <button
+                type="button"
+                class="pr-chat-row is-clickable"
+                data-chat-row={row.chatId}
+                data-tile-state={tileState}
+                aria-label={isKira ? c.focusKiraLabel : c.focusGroupLabel}
+                aria-selected={isKira ? 'true' : 'false'}
+              >
+                <span class="pr-avatar-wrap">
+                  <img
+                    src={row.avatar}
+                    alt={row.name}
+                    width="96"
+                    height="96"
+                    loading="eager"
+                    decoding="async"
+                    class="pr-avatar-46"
+                  />
+                  {row.online && <span class="pr-online-dot" aria-hidden="true"></span>}
+                  {row.activeCall && (
+                    <span class="pr-call-badge" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+                        <path d="M1 13.8571V10.1429C1 9.03829 1.89543 8.14286 3 8.14286H5.9C6.09569 8.14286 6.28708 8.08544 6.45046 7.97772L12.4495 4.02228C13.1144 3.5839 14 4.06075 14 4.85714V19.1429C14 19.9392 13.1144 20.4161 12.4495 19.9777L6.45046 16.0223C6.28708 15.9146 6.09569 15.8571 5.9 15.8571H3C1.89543 15.8571 1 14.9617 1 13.8571Z" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M17.5 7.5C17.5 7.5 19 9 19 11.5C19 14 17.5 15.5 17.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M20.5 4.5C20.5 4.5 23 7 23 11.5C23 16 20.5 18.5 20.5 18.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                      </svg>
+                    </span>
+                  )}
+                </span>
+
+                <span class="pr-row-main">
+                  <span class="pr-row-top">
                     {row.pin && (
-                      <svg class:list={['pr-inline-icon', row.activeCall && 'is-accent']} width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 17v5" />
-                        <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                      <svg class="pr-type-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M9.5 14.5L3 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M5.00007 9.48528L14.1925 18.6777L15.8895 16.9806L15.4974 13.1944L21.0065 8.5211L15.1568 2.67141L10.4834 8.18034L6.69713 7.78823L5.00007 9.48528Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
                       </svg>
                     )}
                     {row.group && (
-                      <svg class="pr-inline-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      <svg class="pr-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M1 20V19C1 15.134 4.13401 12 8 12C11.866 12 15 15.134 15 19V20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M13 14C13 11.2386 15.2386 9 18 9C20.7614 9 23 11.2386 23 14V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12Z" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M18 9C19.6569 9 21 7.65685 21 6C21 4.34315 19.6569 3 18 3C16.3431 3 15 4.34315 15 6C15 7.65685 16.3431 9 18 9Z" stroke="currentColor" stroke-width="1.5" />
+                      </svg>
+                    )}
+                    <span class="pr-row-title">{row.name}</span>
+                    <span class="pr-row-time">{row.time}</span>
+                  </span>
+                  <span class="pr-row-bottom">
+                    <span class="pr-row-preview">
+                      {row.prefix && <span class="pr-row-sender-prefix">{row.prefix}</span>}
+                      <span>{row.preview}</span>
+                    </span>
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <div class="pr-chat-row" data-tile-state="none">
+                <div class="pr-avatar-wrap">
+                  <img
+                    src={row.avatar}
+                    alt={row.name}
+                    width="96"
+                    height="96"
+                    loading="eager"
+                    decoding="async"
+                    class="pr-avatar-46"
+                  />
+                  {row.online && <span class="pr-online-dot" aria-hidden="true"></span>}
+                </div>
+
+                <div class="pr-row-main">
+                  <div class="pr-row-top">
+                    {row.pin && (
+                      <svg class="pr-type-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M9.5 14.5L3 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M5.00007 9.48528L14.1925 18.6777L15.8895 16.9806L15.4974 13.1944L21.0065 8.5211L15.1568 2.67141L10.4834 8.18034L6.69713 7.78823L5.00007 9.48528Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
                       </svg>
                     )}
                     {row.channel && (
-                      <svg class="pr-inline-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m3 11 18-5v12L3 14v-3z" />
-                        <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                      <svg class="pr-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M14 14V6M14 14L20.1023 17.487C20.5023 17.7156 21 17.4268 21 16.9661V3.03391C21 2.57321 20.5023 2.28439 20.1023 2.51296L14 6M14 14H7C4.79086 14 3 12.2091 3 10C3 7.79086 4.79086 6 7 6H14" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M7.75716 19.3001L7 14H11L11.6772 18.7401C11.8476 19.9329 10.922 21 9.71716 21C8.73186 21 7.8965 20.2755 7.75716 19.3001Z" stroke="currentColor" stroke-width="1.5" />
                       </svg>
                     )}
                     <span class="pr-row-title">{row.name}</span>
                     {row.verified && (
-                      <svg class="pr-verified-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9.5" stroke="#0f86d0" stroke-width="1.9" />
-                        <path d="M8.4 12.4l2.4 2.3 4.8-5.2" stroke="#0f86d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg class="pr-verified-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M10.5213 2.62368C11.3147 1.75255 12.6853 1.75255 13.4787 2.62368L14.4989 3.74391C14.8998 4.18418 15.4761 4.42288 16.071 4.39508L17.5845 4.32435C18.7614 4.26934 19.7307 5.23857 19.6757 6.41554L19.6049 7.92905C19.5771 8.52388 19.8158 9.10016 20.2561 9.50111L21.3763 10.5213C22.2475 11.3147 22.2475 12.6853 21.3763 13.4787L20.2561 14.4989C19.8158 14.8998 19.5771 15.4761 19.6049 16.071L19.6757 17.5845C19.7307 18.7614 18.7614 19.7307 17.5845 19.6757L16.071 19.6049C15.4761 19.5771 14.8998 19.8158 14.4989 20.2561L13.4787 21.3763C12.6853 22.2475 11.3147 22.2475 10.5213 21.3763L9.50111 20.2561C9.10016 19.8158 8.52388 19.5771 7.92905 19.6049L6.41553 19.6757C5.23857 19.7307 4.26934 18.7614 4.32435 17.5845L4.39508 16.071C4.42288 15.4761 4.18418 14.8998 3.74391 14.4989L2.62368 13.4787C1.75255 12.6853 1.75255 11.3147 2.62368 10.5213L3.74391 9.50111C4.18418 9.10016 4.42288 8.52388 4.39508 7.92905L4.32435 6.41553C4.26934 5.23857 5.23857 4.26934 6.41554 4.32435L7.92905 4.39508C8.52388 4.42288 9.10016 4.18418 9.50111 3.74391L10.5213 2.62368Z" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                       </svg>
                     )}
-                    {row.bot && <span class="pr-bot-chip">BOT</span>}
+                    {row.bot && <span class="pr-bot-tag">BOT</span>}
+                    <span class:list={['pr-row-time', row.unread > 0 && 'is-unread']}>{row.time}</span>
                   </div>
-                  <span class:list={['pr-row-time', row.unread > 0 && 'is-accent']}>{row.time}</span>
-                </div>
-
-                <div class="pr-row-bottom">
-                  <div class="pr-row-preview">
-                    {row.sender && <span class="pr-sender">{row.sender}: </span>}
-                    {row.preview}
+                  <div class="pr-row-bottom">
+                    <div class:list={['pr-row-preview', row.previewAccent && 'is-accent']}>
+                      {row.preview}
+                    </div>
+                    {row.unread > 0 && <span class="pr-unread-pill">{row.unread}</span>}
                   </div>
-                  {row.unread > 0 && <span class="pr-unread-pill">{row.unread}</span>}
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        <div class="pr-floating-bottom-left">
-          <div class="pr-glass-pill pr-dock-pill" aria-hidden="true">
-            <span class="pr-dock-btn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        <!-- Floating Bottom LiquidGlassTabBar + (+) button -->
+        <div class="pr-list-bottombar" aria-hidden="true">
+          <div class="pr-glass-pill pr-tab-dock">
+            <div class="pr-tab-slot">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="currentColor" stroke-width="1.5" />
+                <path d="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
-            </span>
-            <span class="pr-dock-btn is-active">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                <path d="M8 10h8M8 13.5h5" />
+            </div>
+            <div class="pr-tab-slot is-active">
+              <div class="pr-tab-active-inner">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="7" cy="12" r="0.75" fill="currentColor" stroke="currentColor" />
+                  <circle cx="12" cy="12" r="0.75" fill="currentColor" stroke="currentColor" />
+                  <circle cx="17" cy="12" r="0.75" fill="currentColor" stroke="currentColor" />
+                </svg>
+                <span class="pr-dock-badge">5</span>
+              </div>
+            </div>
+            <div class="pr-tab-slot">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M17 17L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-width="1.5" />
               </svg>
-              <span class="pr-dock-badge">8</span>
-            </span>
-            <span class="pr-dock-btn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-            </span>
+            </div>
           </div>
-          <div class="pr-glass-circle pr-dock-plus" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14" />
+          <div class="pr-glass-circle pr-circle-50">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
             </svg>
           </div>
         </div>
       </div>
 
-      <!-- Left Drag Handle -->
-      <button
-        type="button"
+      <!-- DIVIDER 1: Real TileResizeDivider between MainScreen and ChatWorkspaceArea -->
+      <div
         role="separator"
+        tabindex="0"
         aria-orientation="vertical"
         aria-label={c.leftHandleLabel}
-        aria-valuemin="18"
-        aria-valuemax="38"
-        aria-valuenow="27"
-        tabindex="0"
+        aria-valuemin="22"
+        aria-valuemax="42"
+        aria-valuenow="29"
+        class="pr-divider pr-divider-vertical"
         data-resizer-handle="left"
-        class="group relative z-20 flex w-3 shrink-0 cursor-col-resize items-center justify-center border-x border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:z-30 focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent)]"
       >
-        <Icon name="grip-vertical" size={14} />
-      </button>
+        <div class="pr-divider-seam"></div>
+        <div class="pr-divider-pill"></div>
+      </div>
 
-      <!-- Pane 2: PrivateChatScreen (Conversation with Kira) -->
-      <div class="pr-pane pr-pane-center" data-pane-col="center">
-        <div class="pr-chat-wallpaper" aria-hidden="true"></div>
-
-        <div class="pr-floating-top pr-floating-top-center">
-          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </div>
-
-          <div class="pr-glass-pill pr-peer-pill">
-            <img
-              src="/screenshots/resizer-assets/kira.webp"
-              alt={c.kiraName}
-              width="28"
-              height="28"
-              loading="lazy"
-              decoding="async"
-              class="pr-peer-avatar"
-            />
-            <div class="pr-peer-meta">
-              <div class="pr-peer-name">{c.kiraName}</div>
-              <div class="pr-peer-status">{c.online}</div>
+      <!-- RIGHT WORKSPACE: 2 Real Open Chats (Horizontal Split | Vertical Split | Single Wide) -->
+      <div class="pr-chat-workspace" data-chat-workspace>
+        <!-- CHAT TILE A: PrivateChatScreen (Kira Volkova) -->
+        <div class="pr-tile-region pr-chat-pane pr-chat-kira" data-chat-tile="kira" data-focused-tile="true">
+          <!-- FloatingGlassAppBar -->
+          <div class="pr-chat-topbar" aria-hidden="true">
+            <div class="pr-glass-circle pr-circle-44">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </div>
-          </div>
 
-          <div class="pr-glass-pill pr-actions-pill" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .58 3.6 1 1 0 0 1-.25 1l-2.23 2.2z" />
-            </svg>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="5.5" r="1.7" />
-              <circle cx="12" cy="12" r="1.7" />
-              <circle cx="12" cy="18.5" r="1.7" />
-            </svg>
-          </div>
-        </div>
-
-        <div class="pr-messages-area">
-          <div class="pr-date-row">
-            <span class="pr-date-pill">{c.today}</span>
-          </div>
-
-          <!-- Msg 1: Outgoing Quote Reply -->
-          <div class="pr-bubble pr-bubble-out pr-bubble-quote-wrap">
-            <div class="pr-quote-box">
-              <div class="pr-quote-header">
-                <span class="pr-quote-author">{c.kiraFirst}</span>
-                <span class="pr-quote-marks" aria-hidden="true">❞</span>
+            <div class="pr-glass-pill pr-peer-pill">
+              <img
+                src="/screenshots/resizer-assets/kira.webp"
+                alt={c.kiraName}
+                width="96"
+                height="96"
+                loading="eager"
+                decoding="async"
+                class="pr-peer-avatar-40"
+              />
+              <div class="pr-peer-meta">
+                <div class="pr-peer-name">{c.kiraName}</div>
+                <div class="pr-peer-sub is-online">{c.kiraOnline}</div>
               </div>
-              <div class="pr-quote-body">{c.quoteText}</div>
             </div>
-            <div class="pr-bubble-line">
-              <span class="pr-bubble-text">{c.replyText}</span>
-              <span class="pr-msg-meta">
-                18:33
-                <svg width="12" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M1.5 6.5l3 3 6-7" />
-                  <path d="M5.5 6.5l3 3 6-7" />
+
+            <div class="pr-glass-pill pr-actions-80">
+              <span class="pr-action-slot">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M4.06343 1.25L7.81435 1.25C8.12672 1.25 8.40638 1.44361 8.51634 1.73599L9.97178 5.60588C10.02 5.73398 10.0322 5.87281 10.0071 6.00735L9.2778 9.91931C10.1742 12.0273 11.6548 13.4439 14.1104 14.7146L17.9754 13.9657C18.1126 13.9391 18.2545 13.9514 18.3851 14.0012L22.2669 15.4804C22.5577 15.5912 22.7498 15.87 22.7498 16.1812L22.7498 19.7655C22.7498 21.391 21.3176 22.7101 19.6424 22.3456C16.5888 21.6811 10.9315 19.9923 6.9695 16.0303C3.17436 12.2352 1.90282 6.99252 1.47478 4.15869C1.23055 2.54172 2.52735 1.25 4.06343 1.25Z" fill="currentColor" />
+                </svg>
+              </span>
+              <span class="pr-action-slot">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="4" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+                  <circle cx="12" cy="12" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+                  <circle cx="12" cy="20" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
                 </svg>
               </span>
             </div>
           </div>
 
-          <!-- Msg 2: Incoming Rooftop Photo + Reactions -->
-          <div class="pr-media-cluster">
-            <div class="pr-bubble pr-bubble-in pr-bubble-media">
-              <img
-                src="/screenshots/resizer-assets/rooftop-sunset.webp"
-                alt={c.photoCaption}
-                width="640"
-                height="427"
-                loading="lazy"
-                decoding="async"
-                class="pr-chat-photo"
-              />
-              <div class="pr-photo-caption">{c.photoCaption}</div>
-              <div class="pr-msg-time-solo">18:38</div>
+          <!-- Messages viewport (PrivateChatScreen) -->
+          <div class="pr-msg-viewport">
+            <div class="pr-date-row">
+              <span class="pr-date-pill">{c.today}</span>
             </div>
-            <div class="pr-reactions-row" aria-hidden="true">
-              <span class="pr-reaction-chip is-mine">🔥 <span>2</span></span>
-              <span class="pr-reaction-chip">❤️</span>
-            </div>
-          </div>
 
-          <!-- Msg 3: Outgoing Voice Note -->
-          <div class="pr-bubble pr-bubble-out pr-bubble-voice">
-            <span class="pr-voice-play" aria-hidden="true">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="7,4 20,12 7,20" />
-              </svg>
-            </span>
-            <div class="pr-voice-content">
-              <svg class="pr-voice-wave" viewBox="0 0 124 28" preserveAspectRatio="none" aria-hidden="true">
-                {voiceBars.map((h, i) => (
-                  <rect
-                    x={i * 5.2}
-                    y={(28 - h) / 2}
-                    width="2.6"
-                    height={h}
-                    rx="1.3"
-                    fill="currentColor"
-                  />
-                ))}
-              </svg>
-              <div class="pr-voice-foot">
-                <span>0:14</span>
-                <span class="pr-msg-meta">
-                  18:40
-                  <svg width="12" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1.5 6.5l3 3 6-7" />
-                    <path d="M5.5 6.5l3 3 6-7" />
+            <!-- Outgoing quote reply #103 -->
+            <div class="pr-bubble pr-bubble-out is-has-tail">
+              <div class="pr-quote-card">
+                <div class="pr-quote-top">
+                  <span class="pr-quote-author">{c.kiraFirst}</span>
+                  <span class="pr-quote-marks" aria-hidden="true">”</span>
+                </div>
+                <div class="pr-quote-preview">{c.quoteKira}</div>
+              </div>
+              <div class="pr-bubble-body">
+                <span class="pr-bubble-msg-text">{c.kiraReply103}</span>
+                <span class="pr-msg-meta is-out">
+                  <span>18:33</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M1.5 12.5L5.57574 16.5757C5.81005 16.8101 6.18995 16.8101 6.42426 16.5757L9 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M16 7L12 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M7 12L11.5757 16.5757C11.8101 16.8101 12.1899 16.8101 12.4243 16.5757L22 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
                   </svg>
                 </span>
               </div>
+              <svg class="pr-bubble-tail is-out" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
+                <path d="M4 3 C4 9.2 5.8 13 9.25 14.55 C10.1 14.95 9.85 16 8.95 16 L0 16 L0 11.5 L3.2 3 Z" fill="currentColor" />
+              </svg>
             </div>
-          </div>
 
-          <!-- Msg 4: Incoming Latest Text -->
-          <div class="pr-bubble pr-bubble-in pr-bubble-text-wrap">
-            <div class="pr-bubble-line">
-              <span class="pr-bubble-text">{c.latestText}</span>
-              <span class="pr-msg-meta is-in">18:42</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="pr-floating-bottom-center">
-          <div class="pr-glass-pill pr-input-bar" aria-hidden="true">
-            <svg class="pr-input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9.5" />
-              <path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8" />
-              <circle cx="9.2" cy="10" r="0.9" fill="currentColor" stroke="none" />
-              <circle cx="14.8" cy="10" r="0.9" fill="currentColor" stroke="none" />
-            </svg>
-            <span class="pr-input-placeholder">{c.messagePlaceholder}</span>
-            <svg class="pr-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-            </svg>
-            <span class="pr-mic-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" />
-                <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M9 21h6" />
-              </svg>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Drag Handle -->
-      <button
-        type="button"
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={c.rightHandleLabel}
-        aria-valuemin="16"
-        aria-valuemax="36"
-        aria-valuenow="25"
-        tabindex="0"
-        data-resizer-handle="right"
-        class="group relative z-20 flex w-3 shrink-0 cursor-col-resize items-center justify-center border-x border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] focus-visible:z-30 focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent)]"
-      >
-        <Icon name="grip-vertical" size={14} />
-      </button>
-
-      <!-- Pane 3: UserProfileScreen (Profile Inspector) -->
-      <div class="pr-pane pr-pane-right" data-pane-col="right">
-        <div class="pr-floating-top pr-floating-top-right">
-          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </div>
-          <div class="pr-glass-circle pr-top-btn" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="5.5" r="1.7" />
-              <circle cx="12" cy="12" r="1.7" />
-              <circle cx="12" cy="18.5" r="1.7" />
-            </svg>
-          </div>
-        </div>
-
-        <div class="pr-profile-body">
-          <img
-            src="/screenshots/resizer-assets/kira-lg.webp"
-            alt={c.kiraName}
-            width="80"
-            height="80"
-            loading="lazy"
-            decoding="async"
-            class="pr-profile-avatar"
-          />
-
-          <div class="pr-profile-name">{c.kiraName}</div>
-          <div class="pr-profile-status">{c.online}</div>
-
-          <div class="pr-profile-actions" aria-hidden="true">
-            <span class="pr-action-circle">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
-            </span>
-            <span class="pr-action-circle">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-              </svg>
-            </span>
-            <span class="pr-action-circle">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2.5" y="6" width="13.5" height="12" rx="2.5" />
-                <path d="m16 10 5-3v10l-5-3z" />
-              </svg>
-            </span>
-            <span class="pr-action-circle">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-              </svg>
-            </span>
-          </div>
-
-          <div class="pr-info-card">
-            <div class="pr-info-username-row">
-              <div class="pr-info-text-col">
-                <div class="pr-info-label">{c.usernameLabel}</div>
-                <div class="pr-info-value">@kira_wave</div>
+            <!-- Incoming sunset photo + caption #104 -->
+            <div class="pr-media-cluster">
+              <div class="pr-bubble pr-bubble-in pr-bubble-media">
+                <img
+                  src="/screenshots/resizer-assets/rooftop-sunset.webp"
+                  alt={c.kiraPhotoAlt}
+                  width="640"
+                  height="427"
+                  loading="eager"
+                  decoding="async"
+                  class="pr-chat-photo"
+                />
+                <div class="pr-photo-caption pr-bubble-msg-text">{c.kiraPhotoCaption}</div>
+                <div class="pr-photo-time">18:38</div>
               </div>
-              <svg class="pr-qr-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="3" width="7" height="7" rx="1" />
-                <rect x="3" y="14" width="7" height="7" rx="1" />
-                <path d="M14 14h3v3h-3zM20 14v3M14 20h7M20 17h1" />
+              <div class="pr-reactions-row">
+                <span class="pr-reaction-chip is-mine">🔥 <span>2</span></span>
+                <span class="pr-reaction-chip">❤️</span>
+              </div>
+            </div>
+
+            <!-- Outgoing voice message #105 -->
+            <div class="pr-bubble pr-bubble-out pr-bubble-voice is-has-tail">
+              <div class="pr-voice-play" aria-label={c.playVoiceLabel}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6.90588 4.53682C6.50592 4.2998 6 4.58808 6 5.05299V18.947C6 19.4119 6.50592 19.7002 6.90588 19.4632L18.629 12.5162C19.0211 12.2838 19.0211 11.7162 18.629 11.4838L6.90588 4.53682Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="pr-voice-content">
+                <div class="pr-voice-bars" aria-hidden="true">
+                  {voiceWaveform.map((amp) => (
+                    <span class="pr-wave-bar" style={`height: ${Math.max(4, Math.round(amp * 0.85))}px;`}></span>
+                  ))}
+                </div>
+                <div class="pr-voice-foot">
+                  <span>0:14</span>
+                  <span class="pr-msg-meta is-out">
+                    <span>18:40</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M1.5 12.5L5.57574 16.5757C5.81005 16.8101 6.18995 16.8101 6.42426 16.5757L9 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                      <path d="M16 7L12 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                      <path d="M7 12L11.5757 16.5757C11.8101 16.8101 12.1899 16.8101 12.4243 16.5757L22 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <svg class="pr-bubble-tail is-out" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
+                <path d="M4 3 C4 9.2 5.8 13 9.25 14.55 C10.1 14.95 9.85 16 8.95 16 L0 16 L0 11.5 L3.2 3 Z" fill="currentColor" />
               </svg>
             </div>
-            <div class="pr-info-divider"></div>
-            <div class="pr-info-bio-block">
-              <div class="pr-info-label">{c.bioLabel}</div>
-              <div class="pr-info-bio">{c.bioText}</div>
+
+            <!-- Incoming latest message #106 -->
+            <div class="pr-bubble pr-bubble-in is-has-tail">
+              <div class="pr-bubble-body">
+                <span class="pr-bubble-msg-text">{c.kiraLatest}</span>
+                <span class="pr-msg-meta is-in">18:42</span>
+              </div>
+              <svg class="pr-bubble-tail is-in" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
+                <path d="M4 3 C4 9.2 5.8 13 9.25 14.55 C10.1 14.95 9.85 16 8.95 16 L0 16 L0 11.5 L3.2 3 Z" fill="currentColor" />
+              </svg>
             </div>
           </div>
 
-          <div class="pr-glass-pill pr-media-pill" aria-hidden="true">
-            <span>{c.mediaTab}</span>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+          <!-- LiquidGlassInputField -->
+          <div class="pr-chat-composer" aria-hidden="true">
+            <div class="pr-glass-pill pr-input-bar">
+              <svg class="pr-input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22Z" stroke="currentColor" stroke-width="1.5" />
+                <path d="M16.5 14.5C16.5 14.5 15 16.5 12 16.5C9 16.5 7.5 14.5 7.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <circle cx="15.5" cy="8.5" r="0.75" fill="currentColor" stroke="currentColor" />
+                <circle cx="8.5" cy="8.5" r="0.75" fill="currentColor" stroke="currentColor" />
+              </svg>
+              <span class="pr-input-placeholder">{c.messagePlaceholder}</span>
+              <svg class="pr-input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M21.4383 11.6622L12.2483 20.8522C11.1225 21.9781 9.59552 22.6106 8.00334 22.6106C6.41115 22.6106 4.88418 21.9781 3.75834 20.8522C2.63249 19.7264 2 18.1994 2 16.6072C2 15.015 2.63249 13.4881 3.75834 12.3622L12.9483 3.17222C13.6989 2.42166 14.7169 2 15.7783 2C16.8398 2 17.8578 2.42166 18.6083 3.17222C19.3589 3.92279 19.7806 4.94077 19.7806 6.00222C19.7806 7.06368 19.3589 8.08166 18.6083 8.83222L9.40834 18.0222C9.03306 18.3975 8.52406 18.6083 7.99334 18.6083C7.46261 18.6083 6.95362 18.3975 6.57834 18.0222C6.20306 17.6469 5.99222 17.138 5.99222 16.6072C5.99222 16.0765 6.20306 15.5675 6.57834 15.1922L15.0683 6.71222" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="pr-mic-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M5 10V11C5 14.866 8.13401 18 12 18C15.866 18 19 14.866 19 11V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  <path d="M12 18V22M12 22H9M12 22H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIVIDER 2: Real TileResizeDivider between Chat 1 and Chat 2 -->
+        <div
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          aria-label={c.chatHandleLabel}
+          aria-valuemin="30"
+          aria-valuemax="70"
+          aria-valuenow="50"
+          class="pr-divider pr-divider-chat pr-divider-vertical"
+          data-resizer-handle="chat"
+        >
+          <div class="pr-divider-seam"></div>
+          <div class="pr-divider-pill"></div>
+        </div>
+
+        <!-- CHAT TILE B: GroupChatScreen (Weekend Rooftop) -->
+        <div class="pr-tile-region pr-chat-pane pr-chat-group" data-chat-tile="group" data-focused-tile="false">
+          <!-- FloatingGlassAppBar -->
+          <div class="pr-chat-topbar" aria-hidden="true">
+            <div class="pr-glass-circle pr-circle-44">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <div class="pr-glass-pill pr-peer-pill">
+              <img
+                src="/screenshots/resizer-assets/group-weekend.webp"
+                alt={c.groupName}
+                width="96"
+                height="96"
+                loading="eager"
+                decoding="async"
+                class="pr-peer-avatar-40"
+              />
+              <div class="pr-peer-meta">
+                <div class="pr-peer-name">{c.groupName}</div>
+                <div class="pr-peer-sub">{c.groupMembers}</div>
+              </div>
+            </div>
+
+            <div class="pr-glass-pill pr-actions-80">
+              <span class="pr-action-slot">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M4.06343 1.25L7.81435 1.25C8.12672 1.25 8.40638 1.44361 8.51634 1.73599L9.97178 5.60588C10.02 5.73398 10.0322 5.87281 10.0071 6.00735L9.2778 9.91931C10.1742 12.0273 11.6548 13.4439 14.1104 14.7146L17.9754 13.9657C18.1126 13.9391 18.2545 13.9514 18.3851 14.0012L22.2669 15.4804C22.5577 15.5912 22.7498 15.87 22.7498 16.1812L22.7498 19.7655C22.7498 21.391 21.3176 22.7101 19.6424 22.3456C16.5888 21.6811 10.9315 19.9923 6.9695 16.0303C3.17436 12.2352 1.90282 6.99252 1.47478 4.15869C1.23055 2.54172 2.52735 1.25 4.06343 1.25Z" fill="currentColor" />
+                </svg>
+              </span>
+              <span class="pr-action-slot">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="4" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+                  <circle cx="12" cy="12" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+                  <circle cx="12" cy="20" r="0.75" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </span>
+            </div>
           </div>
 
-          <div class="pr-media-grid">
-            <img
-              src="/screenshots/resizer-assets/rooftop-sunset.webp"
-              alt={c.mediaTab}
-              width="240"
-              height="240"
-              loading="lazy"
-              decoding="async"
-              class="pr-media-tile"
-            />
-            <img
-              src="/screenshots/resizer-assets/profile-media-2.webp"
-              alt={c.mediaTab}
-              width="240"
-              height="240"
-              loading="lazy"
-              decoding="async"
-              class="pr-media-tile"
-            />
-            <img
-              src="/screenshots/resizer-assets/profile-media-3.webp"
-              alt={c.mediaTab}
-              width="240"
-              height="240"
-              loading="lazy"
-              decoding="async"
-              class="pr-media-tile"
-            />
+          <!-- Messages viewport (GroupChatScreen with GroupMessageAvatarRows) -->
+          <div class="pr-msg-viewport">
+            <div class="pr-date-row">
+              <span class="pr-date-pill">{c.today}</span>
+            </div>
+
+            <!-- Group Msg #400 (Lena) -->
+            <div class="pr-group-row">
+              <img
+                src="/screenshots/resizer-assets/lena.webp"
+                alt={c.lenaName}
+                width="96"
+                height="96"
+                loading="eager"
+                decoding="async"
+                class="pr-group-avatar-34"
+              />
+              <div class="pr-bubble pr-bubble-in pr-group-bubble">
+                <div class="pr-sender-name is-amber">{c.lenaName}</div>
+                <div class="pr-bubble-body">
+                  <span class="pr-bubble-msg-text">{c.lenaText}</span>
+                  <span class="pr-msg-meta is-in">18:28</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group Msg #401 (Sofa) -->
+            <div class="pr-group-row">
+              <img
+                src="/screenshots/resizer-assets/sofa.webp"
+                alt={c.sofaName}
+                width="96"
+                height="96"
+                loading="eager"
+                decoding="async"
+                class="pr-group-avatar-34"
+              />
+              <div class="pr-bubble pr-bubble-in pr-group-bubble">
+                <div class="pr-sender-name is-green">{c.sofaName}</div>
+                <div class="pr-bubble-body">
+                  <span class="pr-bubble-msg-text">{c.sofaText}</span>
+                  <span class="pr-msg-meta is-in">18:31</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group Msg #402 (Kira + reaction) -->
+            <div class="pr-group-row-stack">
+              <div class="pr-group-row">
+                <img
+                  src="/screenshots/resizer-assets/kira.webp"
+                  alt={c.kiraName}
+                  width="96"
+                  height="96"
+                  loading="eager"
+                  decoding="async"
+                  class="pr-group-avatar-34"
+                />
+                <div class="pr-bubble pr-bubble-in pr-group-bubble">
+                  <div class="pr-sender-name is-amber">{c.kiraName}</div>
+                  <div class="pr-bubble-body">
+                    <span class="pr-bubble-msg-text">{c.kiraGroupText}</span>
+                    <span class="pr-msg-meta is-in">18:35</span>
+                  </div>
+                </div>
+              </div>
+              <div class="pr-group-reactions">
+                <span class="pr-reaction-chip is-mine">🔥 <span>3</span></span>
+              </div>
+            </div>
+
+            <!-- Group Msg #403 (Outgoing reply to Sofa) -->
+            <div class="pr-bubble pr-bubble-out is-has-tail">
+              <div class="pr-quote-card">
+                <div class="pr-quote-top">
+                  <span class="pr-quote-author">{c.sofaName}</span>
+                </div>
+                <div class="pr-quote-preview">{c.sofaReplyPreview}</div>
+              </div>
+              <div class="pr-bubble-body">
+                <span class="pr-bubble-msg-text">{c.myGroupReply}</span>
+                <span class="pr-msg-meta is-out">
+                  <span>18:37</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M1.5 12.5L5.57574 16.5757C5.81005 16.8101 6.18995 16.8101 6.42426 16.5757L9 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M16 7L12 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M7 12L11.5757 16.5757C11.8101 16.8101 12.1899 16.8101 12.4243 16.5757L22 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </div>
+              <svg class="pr-bubble-tail is-out" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true">
+                <path d="M4 3 C4 9.2 5.8 13 9.25 14.55 C10.1 14.95 9.85 16 8.95 16 L0 16 L0 11.5 L3.2 3 Z" fill="currentColor" />
+              </svg>
+            </div>
+
+            <!-- Group Msg #404 (Maks) -->
+            <div class="pr-group-row">
+              <img
+                src="/screenshots/resizer-assets/maksim.webp"
+                alt={c.maksName}
+                width="96"
+                height="96"
+                loading="eager"
+                decoding="async"
+                class="pr-group-avatar-34"
+              />
+              <div class="pr-bubble pr-bubble-in pr-group-bubble">
+                <div class="pr-sender-name is-cyan">{c.maksName}</div>
+                <div class="pr-bubble-body">
+                  <span class="pr-bubble-msg-text">{c.maksGroupText}</span>
+                  <span class="pr-msg-meta is-in">18:39</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LiquidGlassInputField -->
+          <div class="pr-chat-composer" aria-hidden="true">
+            <div class="pr-glass-pill pr-input-bar">
+              <svg class="pr-input-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22Z" stroke="currentColor" stroke-width="1.5" />
+                <path d="M16.5 14.5C16.5 14.5 15 16.5 12 16.5C9 16.5 7.5 14.5 7.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <circle cx="15.5" cy="8.5" r="0.75" fill="currentColor" stroke="currentColor" />
+                <circle cx="8.5" cy="8.5" r="0.75" fill="currentColor" stroke="currentColor" />
+              </svg>
+              <span class="pr-input-placeholder">{c.messagePlaceholder}</span>
+              <svg class="pr-input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M21.4383 11.6622L12.2483 20.8522C11.1225 21.9781 9.59552 22.6106 8.00334 22.6106C6.41115 22.6106 4.88418 21.9781 3.75834 20.8522C2.63249 19.7264 2 18.1994 2 16.6072C2 15.015 2.63249 13.4881 3.75834 12.3622L12.9483 3.17222C13.6989 2.42166 14.7169 2 15.7783 2C16.8398 2 17.8578 2.42166 18.6083 3.17222C19.3589 3.92279 19.7806 4.94077 19.7806 6.00222C19.7806 7.06368 19.3589 8.08166 18.6083 8.83222L9.40834 18.0222C9.03306 18.3975 8.52406 18.6083 7.99334 18.6083C7.46261 18.6083 6.95362 18.3975 6.57834 18.0222C6.20306 17.6469 5.99222 17.138 5.99222 16.6072C5.99222 16.0765 6.20306 15.5675 6.57834 15.1922L15.0683 6.71222" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="pr-mic-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M5 10V11C5 14.866 8.13401 18 12 18C15.866 18 19 14.866 19 11V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  <path d="M12 18V22M12 22H9M12 22H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </span>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- Clean fallback preview on small mobile screens -->
-  <div class="md:hidden">
-    <ScreenshotFrame
-      name="hero-desktop"
-      locale={locale}
-      alt="Theaver multi-pane desktop workspace"
-      width={1200}
-      height={750}
-    />
-  </div>
 </div>
 
 <style>
+  .pr-stage-scroller {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 20px;
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--frame-shadow);
+    background-color: var(--bg-deep);
+  }
+
   .pr-workspace {
-    --pr-sidebar-bg: #f4f6fa;
-    --pr-sidebar-row-selected: rgba(0, 0, 0, 0.045);
-    --pr-chat-bg: #cfe0ee;
-    --pr-text: #1c1d21;
-    --pr-text-muted: #70757d;
-    --pr-glass-bg: rgba(255, 255, 255, 0.78);
-    --pr-glass-border: rgba(0, 0, 0, 0.11);
-    --pr-glass-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-    --pr-pill-active: rgba(0, 0, 0, 0.075);
+    /* Light theme (theaver_classic) defaults */
+    --pr-sidebar-bg: #ffffff;
+    --pr-sidebar-ring: #ffffff;
+    --pr-chat-bg-color: #dceaf6;
+    --pr-wallpaper-url: url("/screenshots/resizer-assets/wallpaper-light.webp");
+    --pr-text: #1c1c1e;
+    --pr-text-muted: #6e7781;
+    --pr-glass-bg: rgba(255, 255, 255, 0.72);
+    --pr-glass-border: rgba(0, 0, 0, 0.08);
+    --pr-glass-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+    --pr-tab-active: rgba(174, 174, 178, 0.22);
+    --pr-row-focused: rgba(0, 136, 204, 0.12);
+    --pr-row-open: rgba(0, 136, 204, 0.06);
+    --pr-row-hover: rgba(0, 0, 0, 0.03);
     --pr-bubble-in: #ffffff;
-    --pr-bubble-out: #0f86d0;
-    --pr-bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-    --pr-date-bg: rgba(112, 126, 140, 0.56);
-    --pr-card-bg: rgba(255, 255, 255, 0.85);
-    --pr-hairline: rgba(0, 0, 0, 0.08);
-    --pr-online: #3eb563;
-    --pr-accent: #0f86d0;
-    --pr-wallpaper-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%234b6b88' stroke-opacity='0.14' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='26' r='8'/%3E%3Cellipse cx='28' cy='26' rx='14' ry='4.5' transform='rotate(-22 28 26)'/%3E%3Cpath d='M92 22l5 10 11 1.6-8 7.6 2 10.8-10-5.2-10 5.2 2-10.8-8-7.6 11-1.6z'/%3E%3Cpath d='M25 94v-16l13-3v14'/%3E%3Ccircle cx='22' cy='95' r='3.5'/%3E%3Ccircle cx='35' cy='90' r='3.5'/%3E%3Crect x='84' y='88' width='22' height='15' rx='3'/%3E%3Ccircle cx='95' cy='95.5' r='3.5'/%3E%3Cpath d='M118 48l3 6 6 1-4.5 4.2 1 6.3-5.5-3-5.5 3 1-6.3-4.5-4.2 6-1z'/%3E%3C/svg%3E");
+    --pr-bubble-out: #0088cc;
+    --pr-bubble-shadow: 0 1px 2px rgba(0, 0, 0, 0.07);
+    --pr-date-bg: rgba(15, 23, 42, 0.30);
+    --pr-reaction-bg: #ffffff;
+    --pr-reaction-border: rgba(0, 0, 0, 0.07);
+    --pr-reaction-mine-bg: rgba(0, 136, 204, 0.15);
+    --pr-reaction-mine-border: rgba(0, 136, 204, 0.32);
+    --pr-reaction-mine-text: #1c1c1e;
+    --pr-seam-color: rgba(0, 0, 0, 0.10);
+    --pr-pill-idle: rgba(28, 28, 30, 0.54);
+    --pr-pill-border: rgba(255, 255, 255, 0.65);
+    --pr-accent: #0088cc;
+    --pr-online: #4caf50;
+
+    display: flex;
+    width: 100%;
+    min-width: 920px;
+    height: 720px;
     font-family: var(--font-sans);
     color: var(--pr-text);
-    overflow: clip;
+    background-color: var(--pr-sidebar-bg);
+    overflow: hidden;
   }
 
   :global(html[data-theme="dark"]) .pr-workspace {
-    --pr-sidebar-bg: #17181c;
-    --pr-sidebar-row-selected: rgba(255, 255, 255, 0.055);
-    --pr-chat-bg: #141c24;
-    --pr-text: #f3f4f6;
-    --pr-text-muted: #8b919b;
-    --pr-glass-bg: rgba(34, 38, 46, 0.78);
+    --pr-sidebar-bg: #1c1c1e;
+    --pr-sidebar-ring: #1c1c1e;
+    --pr-chat-bg-color: #141922;
+    --pr-wallpaper-url: url("/screenshots/resizer-assets/wallpaper-dark.webp");
+    --pr-text: #e5e5ea;
+    --pr-text-muted: #8e8e93;
+    --pr-glass-bg: rgba(34, 38, 46, 0.74);
     --pr-glass-border: rgba(255, 255, 255, 0.14);
-    --pr-glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
-    --pr-pill-active: rgba(255, 255, 255, 0.10);
-    --pr-bubble-in: #232730;
-    --pr-bubble-out: #0f86d0;
-    --pr-bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
-    --pr-date-bg: rgba(20, 24, 30, 0.68);
-    --pr-card-bg: rgba(255, 255, 255, 0.045);
-    --pr-hairline: rgba(255, 255, 255, 0.09);
-    --pr-online: #49c071;
-    --pr-accent: #1896e6;
-    --pr-wallpaper-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%2388a6c4' stroke-opacity='0.09' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='26' r='8'/%3E%3Cellipse cx='28' cy='26' rx='14' ry='4.5' transform='rotate(-22 28 26)'/%3E%3Cpath d='M92 22l5 10 11 1.6-8 7.6 2 10.8-10-5.2-10 5.2 2-10.8-8-7.6 11-1.6z'/%3E%3Cpath d='M25 94v-16l13-3v14'/%3E%3Ccircle cx='22' cy='95' r='3.5'/%3E%3Ccircle cx='35' cy='90' r='3.5'/%3E%3Crect x='84' y='88' width='22' height='15' rx='3'/%3E%3Ccircle cx='95' cy='95.5' r='3.5'/%3E%3Cpath d='M118 48l3 6 6 1-4.5 4.2 1 6.3-5.5-3-5.5 3 1-6.3-4.5-4.2 6-1z'/%3E%3C/svg%3E");
+    --pr-glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
+    --pr-tab-active: rgba(255, 255, 255, 0.18);
+    --pr-row-focused: rgba(0, 136, 204, 0.14);
+    --pr-row-open: rgba(0, 136, 204, 0.07);
+    --pr-row-hover: rgba(255, 255, 255, 0.04);
+    --pr-bubble-in: #2c2c2e;
+    --pr-bubble-out: #0088cc;
+    --pr-bubble-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --pr-date-bg: rgba(28, 33, 43, 0.72);
+    --pr-reaction-bg: #2c2c2e;
+    --pr-reaction-border: rgba(255, 255, 255, 0.08);
+    --pr-reaction-mine-bg: rgba(0, 136, 204, 0.24);
+    --pr-reaction-mine-border: rgba(0, 136, 204, 0.48);
+    --pr-reaction-mine-text: #ffffff;
+    --pr-seam-color: rgba(255, 255, 255, 0.12);
+    --pr-pill-idle: rgba(255, 255, 255, 0.72);
+    --pr-pill-border: rgba(0, 0, 0, 0.35);
+    --pr-accent: #0088cc;
+    --pr-online: #4caf50;
   }
 
   @media (prefers-color-scheme: dark) {
     :global(html:not([data-theme="light"])) .pr-workspace {
-      --pr-sidebar-bg: #17181c;
-      --pr-sidebar-row-selected: rgba(255, 255, 255, 0.055);
-      --pr-chat-bg: #141c24;
-      --pr-text: #f3f4f6;
-      --pr-text-muted: #8b919b;
-      --pr-glass-bg: rgba(34, 38, 46, 0.78);
+      --pr-sidebar-bg: #1c1c1e;
+      --pr-sidebar-ring: #1c1c1e;
+      --pr-chat-bg-color: #141922;
+      --pr-wallpaper-url: url("/screenshots/resizer-assets/wallpaper-dark.webp");
+      --pr-text: #e5e5ea;
+      --pr-text-muted: #8e8e93;
+      --pr-glass-bg: rgba(34, 38, 46, 0.74);
       --pr-glass-border: rgba(255, 255, 255, 0.14);
-      --pr-glass-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
-      --pr-pill-active: rgba(255, 255, 255, 0.10);
-      --pr-bubble-in: #232730;
-      --pr-bubble-out: #0f86d0;
-      --pr-bubble-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
-      --pr-date-bg: rgba(20, 24, 30, 0.68);
-      --pr-card-bg: rgba(255, 255, 255, 0.045);
-      --pr-hairline: rgba(255, 255, 255, 0.09);
-      --pr-online: #49c071;
-      --pr-accent: #1896e6;
-      --pr-wallpaper-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%2388a6c4' stroke-opacity='0.09' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='26' r='8'/%3E%3Cellipse cx='28' cy='26' rx='14' ry='4.5' transform='rotate(-22 28 26)'/%3E%3Cpath d='M92 22l5 10 11 1.6-8 7.6 2 10.8-10-5.2-10 5.2 2-10.8-8-7.6 11-1.6z'/%3E%3Cpath d='M25 94v-16l13-3v14'/%3E%3Ccircle cx='22' cy='95' r='3.5'/%3E%3Ccircle cx='35' cy='90' r='3.5'/%3E%3Crect x='84' y='88' width='22' height='15' rx='3'/%3E%3Ccircle cx='95' cy='95.5' r='3.5'/%3E%3Cpath d='M118 48l3 6 6 1-4.5 4.2 1 6.3-5.5-3-5.5 3 1-6.3-4.5-4.2 6-1z'/%3E%3C/svg%3E");
+      --pr-glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
+      --pr-tab-active: rgba(255, 255, 255, 0.18);
+      --pr-row-focused: rgba(0, 136, 204, 0.14);
+      --pr-row-open: rgba(0, 136, 204, 0.07);
+      --pr-row-hover: rgba(255, 255, 255, 0.04);
+      --pr-bubble-in: #2c2c2e;
+      --pr-bubble-out: #0088cc;
+      --pr-bubble-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --pr-date-bg: rgba(28, 33, 43, 0.72);
+      --pr-reaction-bg: #2c2c2e;
+      --pr-reaction-border: rgba(255, 255, 255, 0.08);
+      --pr-reaction-mine-bg: rgba(0, 136, 204, 0.24);
+      --pr-reaction-mine-border: rgba(0, 136, 204, 0.48);
+      --pr-reaction-mine-text: #ffffff;
+      --pr-seam-color: rgba(255, 255, 255, 0.12);
+      --pr-pill-idle: rgba(255, 255, 255, 0.72);
+      --pr-pill-border: rgba(0, 0, 0, 0.35);
+      --pr-accent: #0088cc;
+      --pr-online: #4caf50;
     }
   }
 
-  .pr-pane {
+  /* Self-contained containment boundaries (interactions-in-complex-layouts) */
+  .pr-tile-region {
     position: relative;
-    height: 100%;
-    overflow: clip;
+    overflow: hidden;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px auto 720px;
+  }
+
+  @supports not (content-visibility: auto) {
+    .pr-tile-region {
+      contain: layout style paint;
+    }
   }
 
   .pr-pane-left {
-    flex: 0 0 var(--pane-left);
+    flex: 0 0 var(--pr-left);
     min-inline-size: 0;
-    container: pane-left / inline-size;
+    height: 100%;
     background-color: var(--pr-sidebar-bg);
+    container: tiling-pane / inline-size;
   }
 
-  .pr-pane-center {
+  .pr-chat-workspace {
     flex: 1 1 0;
     min-inline-size: 0;
-    container: pane-center / inline-size;
-    background-color: var(--pr-chat-bg);
+    height: 100%;
+    display: flex;
+    flex-direction: row;
   }
 
-  .pr-pane-right {
-    flex: 0 0 var(--pane-right);
+  [data-pane-resizer][data-mode="vertical"] .pr-chat-workspace {
+    flex-direction: column;
+  }
+
+  .pr-chat-pane {
     min-inline-size: 0;
-    container: pane-right / inline-size;
-    background-color: var(--pr-sidebar-bg);
+    min-block-size: 0;
+    height: 100%;
+    background-color: var(--pr-chat-bg-color);
+    background-image: var(--pr-wallpaper-url);
+    background-repeat: repeat;
+    background-size: 360px 360px;
+    container: tiling-pane / inline-size;
+    cursor: pointer;
   }
 
+  /* Column ordering and flex-basis in horizontal 2-chat split */
+  [data-pane-resizer][data-mode="horizontal"][data-swapped="0"] .pr-chat-kira,
+  [data-pane-resizer][data-mode="horizontal"][data-swapped="1"] .pr-chat-group {
+    order: 0;
+    flex: 0 0 var(--pr-chat-split);
+  }
+
+  [data-pane-resizer][data-mode="horizontal"] .pr-divider-chat {
+    order: 1;
+  }
+
+  [data-pane-resizer][data-mode="horizontal"][data-swapped="0"] .pr-chat-group,
+  [data-pane-resizer][data-mode="horizontal"][data-swapped="1"] .pr-chat-kira {
+    order: 2;
+    flex: 1 1 0;
+  }
+
+  /* Stacked ordering and flex-basis in vertical 2-chat split */
+  [data-pane-resizer][data-mode="vertical"] .pr-chat-pane {
+    width: 100%;
+    height: auto;
+  }
+
+  [data-pane-resizer][data-mode="vertical"][data-swapped="0"] .pr-chat-kira,
+  [data-pane-resizer][data-mode="vertical"][data-swapped="1"] .pr-chat-group {
+    order: 0;
+    flex: 0 0 var(--pr-vert-split);
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat {
+    order: 1;
+  }
+
+  [data-pane-resizer][data-mode="vertical"][data-swapped="0"] .pr-chat-group,
+  [data-pane-resizer][data-mode="vertical"][data-swapped="1"] .pr-chat-kira {
+    order: 2;
+    flex: 1 1 0;
+  }
+
+  /* Single wide chat mode */
+  [data-pane-resizer][data-mode="single"] .pr-divider-chat {
+    display: none;
+  }
+
+  [data-pane-resizer][data-mode="single"] .pr-chat-pane {
+    flex: 1 1 0;
+    width: 100%;
+  }
+
+  [data-pane-resizer][data-mode="single"][data-focused="kira"] .pr-chat-group,
+  [data-pane-resizer][data-mode="single"][data-focused="group"] .pr-chat-kira {
+    display: none;
+  }
+
+  /* Real TileResizeDivider (1px seam + 28px hit span + iPadOS Split View capsule pill) */
+  .pr-divider {
+    position: relative;
+    flex: 0 0 0px;
+    z-index: 20;
+    touch-action: none;
+  }
+
+  .pr-divider-vertical {
+    width: 0px;
+    height: 100%;
+    cursor: col-resize;
+  }
+
+  .pr-divider-vertical::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -14px;
+    width: 28px;
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat {
+    width: 100%;
+    height: 0px;
+    cursor: row-resize;
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat::before {
+    inset-block-start: -14px;
+    inset-block-end: auto;
+    inset-inline: 0;
+    width: 100%;
+    height: 28px;
+  }
+
+  .pr-divider-seam {
+    position: absolute;
+    pointer-events: none;
+    background-color: var(--pr-seam-color);
+    transition: background-color 150ms var(--ease-standard), width 150ms var(--ease-standard), height 150ms var(--ease-standard);
+  }
+
+  .pr-divider-vertical .pr-divider-seam {
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    transform: translateX(-50%);
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat .pr-divider-seam {
+    inset-inline: 0;
+    inset-block-start: 0;
+    width: 100%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+
+  .pr-divider-pill {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    width: 5px;
+    height: 38px;
+    border-radius: 999px;
+    background-color: var(--pr-pill-idle);
+    border: 0.75px solid var(--pr-pill-border);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.18);
+    transition:
+      width 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms var(--ease-standard),
+      border-color 150ms var(--ease-standard),
+      box-shadow 150ms var(--ease-standard);
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat .pr-divider-pill {
+    width: 38px;
+    height: 5px;
+  }
+
+  .pr-divider:hover .pr-divider-seam,
+  .pr-divider:focus-visible .pr-divider-seam,
+  .pr-divider[data-dragging="1"] .pr-divider-seam {
+    background-color: var(--pr-accent);
+  }
+
+  .pr-divider-vertical:hover .pr-divider-seam,
+  .pr-divider-vertical:focus-visible .pr-divider-seam,
+  .pr-divider-vertical[data-dragging="1"] .pr-divider-seam {
+    width: 2px;
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat:hover .pr-divider-seam,
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat:focus-visible .pr-divider-seam,
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat[data-dragging="1"] .pr-divider-seam {
+    height: 2px;
+  }
+
+  .pr-divider-vertical:hover .pr-divider-pill,
+  .pr-divider-vertical:focus-visible .pr-divider-pill {
+    width: 6px;
+    height: 46px;
+    background-color: var(--pr-accent);
+    border-color: rgba(0, 136, 204, 0.9);
+    box-shadow: 0 0 6px rgba(0, 136, 204, 0.35);
+  }
+
+  .pr-divider-vertical[data-dragging="1"] .pr-divider-pill {
+    width: 6.5px;
+    height: 52px;
+    background-color: var(--pr-accent);
+    border-color: rgba(0, 136, 204, 0.95);
+    box-shadow: 0 0 10px rgba(0, 136, 204, 0.50);
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat:hover .pr-divider-pill,
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat:focus-visible .pr-divider-pill {
+    width: 46px;
+    height: 6px;
+    background-color: var(--pr-accent);
+    border-color: rgba(0, 136, 204, 0.9);
+    box-shadow: 0 0 6px rgba(0, 136, 204, 0.35);
+  }
+
+  [data-pane-resizer][data-mode="vertical"] .pr-divider-chat[data-dragging="1"] .pr-divider-pill {
+    width: 52px;
+    height: 6.5px;
+    background-color: var(--pr-accent);
+    border-color: rgba(0, 136, 204, 0.95);
+    box-shadow: 0 0 10px rgba(0, 136, 204, 0.50);
+  }
+
+  .pr-divider:focus-visible {
+    outline: none;
+  }
+
+  /* Glass primitives */
   .pr-glass-pill,
   .pr-glass-circle {
     background-color: var(--pr-glass-bg);
     border: 1px solid var(--pr-glass-border);
     box-shadow: var(--pr-glass-shadow);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     color: var(--pr-text);
   }
 
   .pr-glass-pill {
-    border-radius: 9999px;
+    border-radius: 24px;
   }
 
   .pr-glass-circle {
@@ -955,81 +1389,101 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     flex: 0 0 auto;
   }
 
-  .pr-top-btn {
-    width: 34px;
-    height: 34px;
+  .pr-circle-44 {
+    width: 44px;
+    height: 44px;
   }
 
-  .pr-floating-top {
+  .pr-circle-50 {
+    width: 50px;
+    height: 50px;
+  }
+
+  /* Left Pane: MainScreen */
+  .pr-list-topbar {
     position: absolute;
-    inset-block-start: 10px;
-    inset-inline: 10px;
+    inset-block-start: 8px;
+    inset-inline: 12px;
     z-index: 10;
-    display: flex;
+    height: 44px;
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
     align-items: center;
     gap: 8px;
+    pointer-events: none;
   }
 
-  /* Left Pane */
-  .pr-floating-top-left {
-    justify-content: space-between;
-  }
-
-  .pr-left-spacer {
-    flex: 0 0 34px;
-    height: 34px;
+  .pr-list-topbar-spacer {
+    width: 44px;
+    height: 44px;
   }
 
   .pr-brand-pill {
-    flex: 1 1 0;
-    max-width: 170px;
-    min-inline-size: 0;
-    height: 34px;
-    padding: 0 14px;
-    display: flex;
+    justify-self: center;
+    min-width: 132px;
+    height: 44px;
+    padding: 0 28px;
+    border-radius: 22px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 13.5px;
+    font-size: 18px;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
   .pr-chat-list {
+    height: 100%;
+    padding: 58px 0 68px;
     display: flex;
     flex-direction: column;
-    padding: 50px 0 12px;
-    height: 100%;
-    overflow: clip;
+    overflow: hidden;
   }
 
   .pr-chat-row {
+    width: 100%;
+    flex: 0 0 71px;
+    height: 71px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6.5px 12px;
-    min-inline-size: 0;
+    transition: background-color 140ms var(--ease-standard);
   }
 
-  .pr-chat-row.is-selected {
-    background-color: var(--pr-sidebar-row-selected);
+  .pr-chat-row.is-clickable:hover {
+    background-color: var(--pr-row-hover);
   }
 
-  .pr-row-avatar-wrap {
+  .pr-chat-row.is-clickable:focus-visible {
+    outline: 2px solid var(--pr-accent);
+    outline-offset: -2px;
+  }
+
+  .pr-chat-row[data-tile-state="focused"] {
+    background-color: var(--pr-row-focused);
+  }
+
+  .pr-chat-row[data-tile-state="open"] {
+    background-color: var(--pr-row-open);
+  }
+
+  .pr-avatar-wrap {
     position: relative;
-    flex: 0 0 40px;
-    height: 40px;
-    border-radius: 9999px;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
   }
 
-  .pr-row-avatar-wrap.has-active-call {
-    padding: 2px;
-    border: 2px solid var(--pr-accent);
-  }
-
-  .pr-row-avatar {
+  .pr-avatar-46 {
     display: block;
-    width: 100%;
-    height: 100%;
+    width: 46px;
+    height: 46px;
     border-radius: 9999px;
     object-fit: cover;
   }
@@ -1038,98 +1492,88 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     position: absolute;
     right: -1px;
     bottom: -1px;
-    width: 11px;
-    height: 11px;
+    width: 13px;
+    height: 13px;
     border-radius: 9999px;
     background-color: var(--pr-online);
-    border: 2px solid var(--pr-sidebar-bg);
+    border: 2px solid var(--pr-sidebar-ring);
   }
 
   .pr-call-badge {
     position: absolute;
     right: -2px;
     bottom: -2px;
-    width: 15px;
-    height: 15px;
+    width: 20px;
+    height: 20px;
     border-radius: 9999px;
     background-color: var(--pr-accent);
     color: #ffffff;
-    border: 1.5px solid var(--pr-sidebar-bg);
+    border: 2px solid var(--pr-sidebar-ring);
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .pr-row-body {
+  .pr-row-main {
     flex: 1 1 0;
     min-inline-size: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    justify-content: center;
+    gap: 3px;
   }
 
   .pr-row-top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    min-inline-size: 0;
-  }
-
-  .pr-row-title-wrap {
-    flex: 1 1 0;
-    min-inline-size: 0;
-    display: flex;
-    align-items: center;
     gap: 4px;
+    min-inline-size: 0;
   }
 
-  .pr-inline-icon {
-    display: block;
+  .pr-type-icon {
     flex: 0 0 auto;
     color: var(--pr-text-muted);
   }
 
-  .pr-inline-icon.is-accent {
-    color: var(--pr-accent);
-  }
-
   .pr-row-title {
-    flex: 0 1 auto;
     min-inline-size: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px;
+    text-overflow: ellipsis;
+    font-size: 15px;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.24;
+    color: var(--pr-text);
   }
 
   .pr-verified-icon {
-    display: block;
     flex: 0 0 auto;
+    color: var(--pr-accent);
   }
 
-  .pr-bot-chip {
+  .pr-bot-tag {
     flex: 0 0 auto;
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
+    border: 1px solid var(--pr-accent);
     color: var(--pr-accent);
-    background-color: rgba(15, 134, 208, 0.14);
-    border-radius: 4px;
-    padding: 1px 4px;
-    line-height: 1.15;
+    border-radius: 5px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
   }
 
   .pr-row-time {
     flex: 0 0 auto;
-    font-size: 10.5px;
+    margin-inline-start: auto;
+    padding-inline-start: 6px;
+    font-size: 12px;
+    line-height: 1.2;
     font-variant-numeric: tabular-nums;
     color: var(--pr-text-muted);
   }
 
-  .pr-row-time.is-accent {
+  .pr-row-time.is-unread {
     color: var(--pr-accent);
     font-weight: 600;
   }
@@ -1137,7 +1581,6 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
   .pr-row-bottom {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 6px;
     min-inline-size: 0;
   }
@@ -1146,130 +1589,130 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     flex: 1 1 0;
     min-inline-size: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11.5px;
-    line-height: 1.3;
+    text-overflow: ellipsis;
+    font-size: 13.5px;
+    line-height: 1.28;
     color: var(--pr-text-muted);
   }
 
-  .pr-sender {
+  .pr-row-preview.is-accent {
     color: var(--pr-accent);
-    font-weight: 600;
+  }
+
+  .pr-row-sender-prefix {
+    color: var(--pr-accent);
   }
 
   .pr-unread-pill {
     flex: 0 0 auto;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 5px;
-    border-radius: 9999px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
     background-color: var(--pr-accent);
     color: #ffffff;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-variant-numeric: tabular-nums;
   }
 
-  .pr-floating-bottom-left {
+  /* Bottom LiquidGlassTabBar */
+  .pr-list-bottombar {
     position: absolute;
     inset-block-end: 10px;
-    inset-inline: 10px;
+    inset-inline: 12px;
     z-index: 10;
+    height: 50px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    pointer-events: none;
   }
 
-  .pr-dock-pill {
+  .pr-tab-dock {
     flex: 1 1 0;
     min-inline-size: 0;
-    height: 44px;
-    padding: 4px 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2px;
+    height: 50px;
+    border-radius: 25px;
+    padding: 3px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
   }
 
-  .pr-dock-btn {
-    position: relative;
-    flex: 1 1 0;
-    min-inline-size: 0;
-    height: 36px;
-    border-radius: 9999px;
+  .pr-tab-slot {
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--pr-text-muted);
   }
 
-  .pr-dock-btn.is-active {
-    background-color: var(--pr-pill-active);
+  .pr-tab-slot.is-active {
     color: var(--pr-accent);
   }
 
-  .pr-dock-btn svg {
-    display: block;
-  }
-
-  .pr-dock-badge {
-    position: absolute;
-    top: 3px;
-    right: calc(50% - 16px);
-    min-width: 15px;
-    height: 15px;
-    padding: 0 4px;
-    border-radius: 9999px;
-    background-color: var(--pr-accent);
-    color: #ffffff;
-    font-size: 9px;
-    font-weight: 700;
+  .pr-tab-active-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    background-color: var(--pr-tab-active);
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .pr-dock-plus {
-    width: 44px;
-    height: 44px;
-  }
-
-  .pr-dock-plus svg {
-    display: block;
-  }
-
-  /* Center Pane */
-  .pr-chat-wallpaper {
+  .pr-dock-badge {
     position: absolute;
-    inset: 0;
-    background-image: var(--pr-wallpaper-svg);
-    background-size: 140px 140px;
-    background-repeat: repeat;
-    pointer-events: none;
+    top: 4px;
+    left: calc(50% + 4px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background-color: var(--pr-accent);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .pr-floating-top-center {
+  /* Chat panes (PrivateChatScreen & GroupChatScreen) */
+  .pr-chat-topbar {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline: 8px;
+    z-index: 10;
+    height: 44px;
+    display: flex;
+    align-items: center;
     gap: 8px;
+    pointer-events: none;
   }
 
   .pr-peer-pill {
     flex: 1 1 0;
     min-inline-size: 0;
-    height: 38px;
-    padding: 3px 12px 3px 5px;
+    height: 44px;
+    border-radius: 22px;
+    padding: 2px 12px 2px 2px;
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .pr-peer-avatar {
+  .pr-peer-avatar-40 {
     display: block;
-    flex: 0 0 30px;
-    height: 30px;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
     border-radius: 9999px;
     object-fit: cover;
   }
@@ -1277,130 +1720,181 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
   .pr-peer-meta {
     flex: 1 1 0;
     min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .pr-peer-name {
+    min-inline-size: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12.5px;
-    font-weight: 700;
-    line-height: 1.15;
+    text-overflow: ellipsis;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.18;
+    color: var(--pr-text);
   }
 
-  .pr-peer-status {
-    font-size: 10.5px;
-    font-weight: 600;
-    line-height: 1.15;
+  .pr-peer-sub {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--pr-text-muted);
+  }
+
+  .pr-peer-sub.is-online {
     color: var(--pr-online);
   }
 
-  .pr-actions-pill {
-    flex: 0 0 auto;
-    height: 34px;
-    padding: 0 11px;
+  .pr-actions-80 {
+    flex: 0 0 80px;
+    width: 80px;
+    height: 44px;
+    border-radius: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .pr-action-slot {
     display: flex;
     align-items: center;
-    gap: 11px;
+    justify-content: center;
+    height: 44px;
+    color: var(--pr-text);
   }
 
-  .pr-actions-pill svg {
-    display: block;
-  }
-
-  .pr-messages-area {
-    position: relative;
-    z-index: 2;
+  .pr-msg-viewport {
     height: 100%;
-    padding: 54px 12px 60px;
+    padding: 60px 10px 64px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 7px;
-    overflow: clip;
+    gap: 5px;
+    overflow: hidden;
   }
 
   .pr-date-row {
     display: flex;
     justify-content: center;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
 
   .pr-date-pill {
-    padding: 2px 10px;
-    border-radius: 9999px;
+    padding: 4px 12px;
+    border-radius: 999px;
     background-color: var(--pr-date-bg);
     color: #ffffff;
-    font-size: 10.5px;
-    font-weight: 600;
-  }
-
-  .pr-bubble {
-    max-width: min(86%, 350px);
-    box-shadow: var(--pr-bubble-shadow);
     font-size: 12px;
-    line-height: 1.32;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
-  .pr-bubble-out {
-    align-self: flex-end;
-    background-color: var(--pr-bubble-out);
-    color: #ffffff;
-    border-radius: 15px 15px 4px 15px;
+  /* Message Bubbles — INVARIANT 15px font-size regardless of pane width */
+  .pr-bubble {
+    position: relative;
+    max-width: min(78%, 336px);
+    padding: 7px 11px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.32;
+    box-shadow: var(--pr-bubble-shadow);
   }
 
   .pr-bubble-in {
     align-self: flex-start;
     background-color: var(--pr-bubble-in);
     color: var(--pr-text);
-    border-radius: 15px 15px 15px 4px;
   }
 
-  .pr-bubble-quote-wrap {
-    padding: 7px 9px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+  .pr-bubble-in.is-has-tail {
+    border-bottom-left-radius: 4px;
   }
 
-  .pr-quote-box {
-    background-color: #f3b5b7;
-    color: #5b181d;
-    border-left: 3px solid #ca3a41;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 11px;
-    line-height: 1.25;
+  .pr-bubble-out {
+    align-self: flex-end;
+    background-color: var(--pr-bubble-out);
+    color: #ffffff;
   }
 
-  .pr-quote-header {
+  .pr-bubble-out.is-has-tail {
+    border-bottom-right-radius: 4px;
+  }
+
+  .pr-bubble-tail {
+    position: absolute;
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  .pr-bubble-tail.is-out {
+    right: -6px;
+    color: var(--pr-bubble-out);
+  }
+
+  .pr-bubble-tail.is-in {
+    left: -6px;
+    color: var(--pr-bubble-in);
+    transform: scaleX(-1);
+  }
+
+  .pr-quote-card {
+    background-color: #f4b8b8;
+    border-inline-start: 3.5px solid #c62828;
+    border-radius: 10px;
+    padding: 5px 9px;
+    margin-bottom: 5px;
+    color: #1c2530;
+  }
+
+  .pr-quote-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-weight: 700;
+  }
+
+  .pr-quote-author {
+    font-size: 13px;
+    font-weight: 600;
+    color: #b71c1c;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .pr-quote-marks {
-    font-size: 11px;
-    opacity: 0.72;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: #b71c1c;
   }
 
-  .pr-quote-body {
+  .pr-quote-preview {
+    font-size: 13px;
+    line-height: 1.25;
+    color: #1c2530;
+    min-inline-size: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  .pr-bubble-line {
+  .pr-bubble-body {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    justify-content: space-between;
-    gap: 6px 8px;
+    gap: 4px 8px;
   }
 
-  .pr-bubble-text {
+  .pr-bubble-msg-text {
+    font-size: 15px;
+    line-height: 1.32;
     flex: 1 1 auto;
     min-inline-size: 0;
   }
@@ -1411,9 +1905,8 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 9.5px;
+    font-size: 11px;
     line-height: 1;
-    color: rgba(255, 255, 255, 0.78);
     font-variant-numeric: tabular-nums;
   }
 
@@ -1421,9 +1914,14 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     color: var(--pr-text-muted);
   }
 
+  .pr-msg-meta.is-out {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  /* Photo cluster */
   .pr-media-cluster {
     align-self: flex-start;
-    max-width: min(76%, 248px);
+    max-width: min(82%, 300px);
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -1431,7 +1929,7 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
 
   .pr-bubble-media {
     max-width: 100%;
-    padding: 5px 5px 6px;
+    padding: 4px 4px 7px;
   }
 
   .pr-chat-photo {
@@ -1439,18 +1937,17 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: cover;
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   .pr-photo-caption {
-    padding: 6px 6px 2px;
-    font-size: 12px;
-    line-height: 1.28;
+    padding: 6px 7px 2px;
   }
 
-  .pr-msg-time-solo {
-    padding: 0 6px;
-    font-size: 9.5px;
+  .pr-photo-time {
+    padding: 0 7px;
+    font-size: 11px;
+    line-height: 1.1;
     color: var(--pr-text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -1464,44 +1961,48 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
   .pr-reaction-chip {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    padding: 2px 7px;
-    border-radius: 9999px;
-    background-color: var(--pr-bubble-in);
-    border: 1px solid var(--pr-hairline);
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.2;
+    gap: 4px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background-color: var(--pr-reaction-bg);
+    border: 1px solid var(--pr-reaction-border);
     color: var(--pr-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
   }
 
   .pr-reaction-chip.is-mine {
-    border-color: rgba(15, 134, 208, 0.55);
-    color: var(--pr-accent);
+    background-color: var(--pr-reaction-mine-bg);
+    border-color: var(--pr-reaction-mine-border);
+    color: var(--pr-reaction-mine-text);
   }
 
+  /* Voice bubble */
   .pr-bubble-voice {
-    max-width: min(82%, 236px);
-    padding: 8px 10px;
+    max-width: min(84%, 300px);
+    min-width: 224px;
+    padding: 8px 10px 7px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .pr-voice-play {
-    flex: 0 0 28px;
-    height: 28px;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
     border-radius: 9999px;
     background-color: #ffffff;
-    color: var(--pr-bubble-out);
+    color: var(--pr-accent);
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .pr-voice-play svg {
-    display: block;
-    margin-left: 1px;
+    margin-left: 2px;
   }
 
   .pr-voice-content {
@@ -1509,46 +2010,109 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     min-inline-size: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
 
-  .pr-voice-wave {
-    display: block;
-    width: 100%;
-    height: 22px;
-    color: rgba(255, 255, 255, 0.92);
+  .pr-voice-bars {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+
+  .pr-wave-bar {
+    flex: 0 0 2px;
+    width: 2px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.92);
   }
 
   .pr-voice-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 9.5px;
-    color: rgba(255, 255, 255, 0.8);
+    font-size: 11px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.85);
     font-variant-numeric: tabular-nums;
   }
 
-  .pr-bubble-text-wrap {
-    padding: 7px 10px;
+  /* GroupMessageAvatarRow */
+  .pr-group-row-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
 
-  .pr-floating-bottom-center {
+  .pr-group-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .pr-group-avatar-34 {
+    display: block;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 2px;
+    border-radius: 9999px;
+    object-fit: cover;
+  }
+
+  .pr-group-bubble {
+    max-width: min(84%, 340px);
+  }
+
+  .pr-sender-name {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 2px;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .pr-sender-name.is-amber {
+    color: #ff9800;
+  }
+
+  .pr-sender-name.is-green {
+    color: #4caf50;
+  }
+
+  .pr-sender-name.is-cyan {
+    color: #00acc1;
+  }
+
+  .pr-group-reactions {
+    padding-left: 40px;
+    display: flex;
+    gap: 5px;
+  }
+
+  /* Composer bar */
+  .pr-chat-composer {
     position: absolute;
-    inset-block-end: 10px;
-    inset-inline: 10px;
+    inset-block-end: 8px;
+    inset-inline: 8px;
     z-index: 10;
+    pointer-events: none;
   }
 
   .pr-input-bar {
-    height: 40px;
-    padding: 0 5px 0 11px;
+    height: 46px;
+    border-radius: 23px;
+    padding: 0 4px 0 12px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .pr-input-icon {
-    display: block;
     flex: 0 0 auto;
     color: var(--pr-text-muted);
   }
@@ -1557,15 +2121,16 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     flex: 1 1 0;
     min-inline-size: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12.5px;
+    text-overflow: ellipsis;
+    font-size: 16px;
     color: var(--pr-text-muted);
   }
 
   .pr-mic-btn {
-    flex: 0 0 30px;
-    height: 30px;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
     border-radius: 9999px;
     background-color: var(--pr-accent);
     color: #ffffff;
@@ -1574,332 +2139,18 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
     justify-content: center;
   }
 
-  .pr-mic-btn svg {
-    display: block;
-  }
-
-  /* Right Pane (Profile Inspector) */
-  .pr-floating-top-right {
-    justify-content: space-between;
-  }
-
-  .pr-profile-body {
-    height: 100%;
-    padding: 50px 14px 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 9px;
-    overflow: clip;
-  }
-
-  .pr-profile-avatar {
-    display: block;
-    width: 78px;
-    height: 78px;
-    aspect-ratio: 1 / 1;
-    border-radius: 9999px;
-    object-fit: cover;
-    flex: 0 0 auto;
-  }
-
-  .pr-profile-name {
-    font-size: 15.5px;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .pr-profile-status {
-    margin-top: -6px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--pr-online);
-  }
-
-  .pr-profile-actions {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-  }
-
-  .pr-action-circle {
-    flex: 0 0 36px;
-    height: 36px;
-    aspect-ratio: 1 / 1;
-    border-radius: 9999px;
-    background-color: var(--pr-card-bg);
-    border: 1px solid var(--pr-glass-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--pr-text);
-  }
-
-  .pr-action-circle svg {
-    display: block;
-  }
-
-  .pr-info-card {
-    width: 100%;
-    border-radius: 14px;
-    background-color: var(--pr-card-bg);
-    border: 1px solid var(--pr-hairline);
-    padding: 9px 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .pr-info-username-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-inline-size: 0;
-  }
-
-  .pr-info-text-col {
-    flex: 1 1 0;
-    min-inline-size: 0;
-  }
-
-  .pr-info-label {
-    font-size: 10px;
-    line-height: 1.2;
-    color: var(--pr-text-muted);
-  }
-
-  .pr-info-value {
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.3;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .pr-qr-icon {
-    display: block;
-    flex: 0 0 auto;
-    color: var(--pr-accent);
-  }
-
-  .pr-info-divider {
-    height: 1px;
-    background-color: var(--pr-hairline);
-  }
-
-  .pr-info-bio {
-    margin-top: 2px;
-    font-size: 11.5px;
-    line-height: 1.35;
-    color: var(--pr-text);
-  }
-
-  .pr-media-pill {
-    padding: 4px 13px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 12.5px;
-    font-weight: 700;
-  }
-
-  .pr-media-pill svg {
-    display: block;
-  }
-
-  .pr-media-grid {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-    border-radius: 10px;
-    overflow: clip;
-  }
-
-  .pr-media-tile {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-  }
-
-  /* Container-query adaptations so extreme divider drags never squish or clip UI */
-  @container pane-left (max-width: 225px) {
-    .pr-left-spacer {
-      display: none;
-    }
-
-    .pr-floating-top {
-      inset-inline: 8px;
-      gap: 6px;
-    }
-
-    .pr-chat-row {
-      padding: 6px 8px;
-      gap: 8px;
-    }
-
-    .pr-row-avatar-wrap {
-      flex-basis: 34px;
-      height: 34px;
-    }
-
-    .pr-floating-bottom-left {
-      inset-inline: 8px;
-      gap: 6px;
-    }
-
-    .pr-dock-pill {
-      height: 38px;
-      padding: 3px 4px;
-    }
-
-    .pr-dock-btn {
-      height: 30px;
-    }
-
-    .pr-dock-plus {
-      width: 38px;
-      height: 38px;
-    }
-  }
-
-  @container pane-left (max-width: 175px) {
-    .pr-top-btn,
-    .pr-brand-pill {
-      height: 30px;
-      font-size: 12.5px;
-    }
-
-    .pr-top-btn {
-      width: 30px;
-    }
-
-    .pr-row-time,
-    .pr-bot-chip {
-      display: none;
-    }
-
-    .pr-dock-badge {
-      display: none;
-    }
-  }
-
-  @container pane-center (max-width: 360px) {
-    .pr-messages-area {
-      padding: 50px 9px 56px;
-      gap: 5px;
-    }
-
+  /* Size-aware bubble width tuning via container query (keeps fonts/avatars/buttons invariant) */
+  @container tiling-pane (max-width: 340px) {
     .pr-bubble {
-      max-width: 92%;
-      font-size: 11px;
-      line-height: 1.28;
-    }
-
-    .pr-photo-caption {
-      font-size: 11px;
+      max-width: 88%;
     }
 
     .pr-media-cluster {
       max-width: 88%;
     }
 
-    .pr-bubble-voice {
-      max-width: 88%;
-    }
-  }
-
-  @container pane-center (max-width: 280px) {
-    .pr-floating-top-center {
-      gap: 5px;
-      inset-inline: 8px;
-    }
-
-    .pr-top-btn {
-      width: 30px;
-      height: 30px;
-    }
-
-    .pr-peer-pill {
-      height: 34px;
-      padding: 2px 8px 2px 4px;
-      gap: 6px;
-    }
-
-    .pr-peer-avatar {
-      flex-basis: 26px;
-      height: 26px;
-    }
-
-    .pr-actions-pill {
-      height: 30px;
-      padding: 0 8px;
-      gap: 8px;
-    }
-  }
-
-  @container pane-right (max-width: 225px) {
-    .pr-profile-body {
-      padding: 46px 9px 10px;
-      gap: 7px;
-    }
-
-    .pr-profile-avatar {
-      width: 64px;
-      height: 64px;
-    }
-
-    .pr-profile-name {
-      font-size: 14px;
-    }
-
-    .pr-profile-actions {
-      gap: 6px;
-    }
-
-    .pr-action-circle {
-      flex-basis: 31px;
-      height: 31px;
-    }
-
-    .pr-info-card {
-      padding: 7px 9px;
-      gap: 6px;
-    }
-  }
-
-  @container pane-right (max-width: 175px) {
-    .pr-profile-avatar {
-      width: 56px;
-      height: 56px;
-    }
-
-    .pr-profile-actions {
-      gap: 4px;
-    }
-
-    .pr-action-circle {
-      flex-basis: 27px;
-      height: 27px;
-    }
-
-    .pr-action-circle svg {
-      width: 13px;
-      height: 13px;
-    }
-
-    .pr-info-bio {
-      font-size: 10.5px;
+    .pr-group-bubble {
+      max-width: calc(100% - 40px);
     }
   }
 </style>
@@ -1912,34 +2163,125 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
 
       const stage = root.querySelector('[data-pane-stage]');
       const leftHandle = root.querySelector('[data-resizer-handle="left"]');
-      const rightHandle = root.querySelector('[data-resizer-handle="right"]');
+      const chatHandle = root.querySelector('[data-resizer-handle="chat"]');
       const readout = root.querySelector('[data-pane-readout]');
       const presets = Array.from(root.querySelectorAll('[data-pane-preset]'));
+      const kiraPane = root.querySelector('[data-chat-tile="kira"]');
+      const groupPane = root.querySelector('[data-chat-tile="group"]');
+      const kiraRow = root.querySelector('[data-chat-row="kira"]');
+      const groupRow = root.querySelector('[data-chat-row="group"]');
 
-      let leftPct = 27;
-      let rightPct = 25;
+      const lChats = root.dataset.labelChats || 'Chats';
+      const lKira = root.dataset.labelKira || 'Kira';
+      const lGroup = root.dataset.labelGroup || 'Rooftop';
+      const lVert = root.dataset.labelV || 'Stacked vertical split';
+      const lSingle = root.dataset.labelS || 'Single wide chat';
 
-      const labelChats = readout?.textContent?.split(' ')[0] || 'Chats';
-      const isRu = document.documentElement.lang === 'ru';
-      const lChats = isRu ? 'Чаты' : 'Chats';
-      const lDialog = isRu ? 'Диалог' : 'Conversation';
-      const lProfile = isRu ? 'Профиль' : 'Profile';
+      const state = {
+        mode: 'horizontal',
+        leftPct: 29,
+        chatSplitPct: 50,
+        vertSplitPct: 50,
+        swapped: false,
+        focused: 'kira',
+        presetId: 'side-by-side',
+      };
 
-      function sync(nextLeft, nextRight) {
-        leftPct = Math.min(38, Math.max(18, Math.round(nextLeft)));
-        rightPct = Math.min(36, Math.max(16, Math.round(nextRight)));
-        const centerPct = 100 - leftPct - rightPct;
-        root.style.setProperty('--pane-left', `${leftPct}%`);
-        root.style.setProperty('--pane-right', `${rightPct}%`);
-        if (leftHandle) leftHandle.setAttribute('aria-valuenow', String(leftPct));
-        if (rightHandle) rightHandle.setAttribute('aria-valuenow', String(rightPct));
-        if (readout) {
-          readout.textContent = `${lChats} ${leftPct}% · ${lDialog} ${centerPct}% · ${lProfile} ${rightPct}%`;
+      function getStageSize() {
+        if (stage instanceof HTMLElement && stage.clientWidth > 0 && stage.clientHeight > 0) {
+          return { w: stage.clientWidth, h: stage.clientHeight };
         }
+        return { w: 1072, h: 720 };
+      }
+
+      function clampLeft(rawPct) {
+        const { w } = getStageSize();
+        const minRight = state.mode === 'horizontal' ? 560 : 320;
+        const maxLeftPx = Math.min(state.mode === 'single' ? 480 : 440, Math.max(265, w - minRight));
+        const minPct = (265 / w) * 100;
+        const maxPct = (maxLeftPx / w) * 100;
+        return Math.min(maxPct, Math.max(minPct, rawPct));
+      }
+
+      function clampChatSplit(rawPct) {
+        const { w } = getStageSize();
+        const rightPx = Math.max(560, w * (1 - state.leftPct / 100));
+        const minPct = (280 / rightPx) * 100;
+        const maxPct = 100 - minPct;
+        return Math.min(maxPct, Math.max(minPct, rawPct));
+      }
+
+      function clampVertSplit(rawPct) {
+        const { h } = getStageSize();
+        const minPct = (240 / h) * 100;
+        const maxPct = 100 - minPct;
+        return Math.min(maxPct, Math.max(minPct, rawPct));
+      }
+
+      function syncUI() {
+        state.leftPct = clampLeft(state.leftPct);
+        state.chatSplitPct = clampChatSplit(state.chatSplitPct);
+        state.vertSplitPct = clampVertSplit(state.vertSplitPct);
+
+        const leftRound = Math.round(state.leftPct);
+        const chatRound = Math.round(state.chatSplitPct);
+        const vertRound = Math.round(state.vertSplitPct);
+
+        root.dataset.mode = state.mode;
+        root.dataset.focused = state.focused;
+        root.dataset.swapped = state.swapped ? '1' : '0';
+        root.dataset.leftPct = String(leftRound);
+        root.dataset.chatSplitPct = String(chatRound);
+        root.dataset.vertSplitPct = String(vertRound);
+
+        root.style.setProperty('--pr-left', `${state.leftPct.toFixed(2)}%`);
+        root.style.setProperty('--pr-chat-split', `${state.chatSplitPct.toFixed(2)}%`);
+        root.style.setProperty('--pr-vert-split', `${state.vertSplitPct.toFixed(2)}%`);
+
+        if (kiraPane instanceof HTMLElement) {
+          kiraPane.dataset.focusedTile = state.focused === 'kira' ? 'true' : 'false';
+        }
+        if (groupPane instanceof HTMLElement) {
+          groupPane.dataset.focusedTile = state.focused === 'group' ? 'true' : 'false';
+        }
+        if (kiraRow instanceof HTMLElement) {
+          kiraRow.dataset.tileState =
+            state.focused === 'kira' ? 'focused' : state.mode === 'single' ? 'none' : 'open';
+          kiraRow.setAttribute('aria-selected', state.focused === 'kira' ? 'true' : 'false');
+        }
+        if (groupRow instanceof HTMLElement) {
+          groupRow.dataset.tileState =
+            state.focused === 'group' ? 'focused' : state.mode === 'single' ? 'none' : 'open';
+          groupRow.setAttribute('aria-selected', state.focused === 'group' ? 'true' : 'false');
+        }
+
+        if (leftHandle instanceof HTMLElement) {
+          leftHandle.setAttribute('aria-valuenow', String(leftRound));
+        }
+        if (chatHandle instanceof HTMLElement) {
+          const isVert = state.mode === 'vertical';
+          chatHandle.setAttribute('aria-orientation', isVert ? 'horizontal' : 'vertical');
+          chatHandle.setAttribute('aria-valuenow', String(isVert ? vertRound : chatRound));
+        }
+
+        if (readout) {
+          if (state.mode === 'horizontal') {
+            const rightTotal = 100 - leftRound;
+            const firstPct = Math.round((rightTotal * chatRound) / 100);
+            const secondPct = rightTotal - firstPct;
+            const firstName = state.swapped ? lGroup : lKira;
+            const secondName = state.swapped ? lKira : lGroup;
+            readout.textContent = `${lChats} ${leftRound}% · ${firstName} ${firstPct}% · ${secondName} ${secondPct}%`;
+          } else if (state.mode === 'vertical') {
+            readout.textContent = `${lVert} · ${leftRound}% / ${vertRound}%`;
+          } else {
+            const focusedName = state.focused === 'kira' ? lKira : lGroup;
+            readout.textContent = `${lSingle} (${focusedName}) · ${leftRound}% / ${100 - leftRound}%`;
+          }
+        }
+
         presets.forEach((btn) => {
-          const pL = Number(btn.getAttribute('data-left'));
-          const pR = Number(btn.getAttribute('data-right'));
-          const active = pL === leftPct && pR === rightPct;
+          const active = btn.getAttribute('data-pane-preset') === state.presetId;
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
           btn.classList.toggle('border-[var(--accent)]', active);
           btn.classList.toggle('bg-[var(--accent-soft)]', active);
@@ -1950,65 +2292,187 @@ const voiceBars = [6, 11, 18, 25, 19, 13, 23, 28, 25, 18, 12, 21, 27, 23, 16, 11
         });
       }
 
+      function applyPreset(id) {
+        state.presetId = id;
+        if (id === 'side-by-side') {
+          state.mode = 'horizontal';
+          state.leftPct = 29;
+          state.chatSplitPct = 50;
+          state.swapped = false;
+          state.focused = 'kira';
+        } else if (id === 'wide-chat') {
+          state.mode = 'horizontal';
+          state.leftPct = 28;
+          state.chatSplitPct = 58;
+        } else if (id === 'vertical') {
+          state.mode = 'vertical';
+          state.leftPct = 31;
+          state.vertSplitPct = 50;
+        } else if (id === 'single') {
+          state.mode = 'single';
+          state.leftPct = 31;
+        }
+        syncUI();
+      }
+
       presets.forEach((btn) => {
         btn.addEventListener('click', () => {
-          sync(Number(btn.getAttribute('data-left') || 27), Number(btn.getAttribute('data-right') || 25));
+          applyPreset(btn.getAttribute('data-pane-preset') || 'side-by-side');
         });
       });
 
-      function bindHandle(handle, side) {
-        if (!(handle instanceof HTMLElement)) return;
-        let dragging = false;
-
-        handle.addEventListener('pointerdown', (e) => {
-          dragging = true;
-          handle.setPointerCapture(e.pointerId);
+      if (kiraPane instanceof HTMLElement) {
+        kiraPane.addEventListener('click', () => {
+          state.focused = 'kira';
+          syncUI();
         });
+      }
+      if (groupPane instanceof HTMLElement) {
+        groupPane.addEventListener('click', () => {
+          state.focused = 'group';
+          syncUI();
+        });
+      }
+      if (kiraRow instanceof HTMLElement) {
+        kiraRow.addEventListener('click', () => {
+          state.focused = 'kira';
+          syncUI();
+        });
+      }
+      if (groupRow instanceof HTMLElement) {
+        groupRow.addEventListener('click', () => {
+          state.focused = 'group';
+          syncUI();
+        });
+      }
 
-        handle.addEventListener('pointermove', (e) => {
+      if (leftHandle instanceof HTMLElement) {
+        let dragging = false;
+        leftHandle.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          leftHandle.dataset.dragging = '1';
+          leftHandle.setPointerCapture(e.pointerId);
+        });
+        leftHandle.addEventListener('pointermove', (e) => {
           if (!dragging || !(stage instanceof HTMLElement)) return;
           const rect = stage.getBoundingClientRect();
           if (rect.width <= 0) return;
-          const relX = ((e.clientX - rect.left) / rect.width) * 100;
-          if (side === 'left') {
-            sync(relX, rightPct);
-          } else {
-            sync(leftPct, 100 - relX);
-          }
+          state.presetId = '';
+          state.leftPct = ((e.clientX - rect.left) / rect.width) * 100;
+          syncUI();
         });
-
         const stop = (e) => {
           if (!dragging) return;
           dragging = false;
+          delete leftHandle.dataset.dragging;
           try {
-            handle.releasePointerCapture(e.pointerId);
+            leftHandle.releasePointerCapture(e.pointerId);
           } catch {}
         };
-        handle.addEventListener('pointerup', stop);
-        handle.addEventListener('pointercancel', stop);
-
-        handle.addEventListener('dblclick', () => sync(27, 25));
-
-        handle.addEventListener('keydown', (e) => {
+        leftHandle.addEventListener('pointerup', stop);
+        leftHandle.addEventListener('pointercancel', stop);
+        leftHandle.addEventListener('dblclick', () => {
+          state.leftPct = state.mode === 'horizontal' ? 29 : 31;
+          syncUI();
+        });
+        leftHandle.addEventListener('keydown', (e) => {
           const step = e.shiftKey ? 5 : 2;
           if (e.key === 'ArrowLeft') {
             e.preventDefault();
-            if (side === 'left') sync(leftPct - step, rightPct);
-            else sync(leftPct, rightPct + step);
+            state.presetId = '';
+            state.leftPct -= step;
+            syncUI();
           } else if (e.key === 'ArrowRight') {
             e.preventDefault();
-            if (side === 'left') sync(leftPct + step, rightPct);
-            else sync(leftPct, rightPct - step);
+            state.presetId = '';
+            state.leftPct += step;
+            syncUI();
           } else if (e.key === 'Home') {
             e.preventDefault();
-            sync(27, 25);
+            state.leftPct = state.mode === 'horizontal' ? 29 : 31;
+            syncUI();
           }
         });
       }
 
-      bindHandle(leftHandle, 'left');
-      bindHandle(rightHandle, 'right');
-      void labelChats;
+      if (chatHandle instanceof HTMLElement) {
+        let dragging = false;
+        chatHandle.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          chatHandle.dataset.dragging = '1';
+          chatHandle.setPointerCapture(e.pointerId);
+        });
+        chatHandle.addEventListener('pointermove', (e) => {
+          if (!dragging || !(stage instanceof HTMLElement)) return;
+          const ws = root.querySelector('[data-chat-workspace]');
+          if (!(ws instanceof HTMLElement)) return;
+          const rect = ws.getBoundingClientRect();
+          state.presetId = '';
+          if (state.mode === 'vertical') {
+            if (rect.height <= 0) return;
+            state.vertSplitPct = ((e.clientY - rect.top) / rect.height) * 100;
+          } else {
+            if (rect.width <= 0) return;
+            state.chatSplitPct = ((e.clientX - rect.left) / rect.width) * 100;
+          }
+          syncUI();
+        });
+        const stop = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          delete chatHandle.dataset.dragging;
+          try {
+            chatHandle.releasePointerCapture(e.pointerId);
+          } catch {}
+        };
+        chatHandle.addEventListener('pointerup', stop);
+        chatHandle.addEventListener('pointercancel', stop);
+        chatHandle.addEventListener('dblclick', () => {
+          state.swapped = !state.swapped;
+          syncUI();
+        });
+        chatHandle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 5 : 2;
+          if (state.mode === 'vertical') {
+            if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              state.presetId = '';
+              state.vertSplitPct -= step;
+              syncUI();
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              state.presetId = '';
+              state.vertSplitPct += step;
+              syncUI();
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              state.vertSplitPct = 50;
+              syncUI();
+            }
+          } else {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              state.presetId = '';
+              state.chatSplitPct -= step;
+              syncUI();
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              state.presetId = '';
+              state.chatSplitPct += step;
+              syncUI();
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              state.chatSplitPct = 50;
+              syncUI();
+            }
+          }
+        });
+      }
+
+      if (window.ResizeObserver && stage instanceof HTMLElement) {
+        new ResizeObserver(() => syncUI()).observe(stage);
+      }
+      syncUI();
     });
   })();
 </script>
