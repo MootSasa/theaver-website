@@ -48,7 +48,7 @@ const initial = copy[locale];
   data-burrow-paused="false"
   data-bone-error="0.000"
   data-head-yaw="0.00"
-  data-emergence="0.66"
+  data-emergence="0.56"
   data-initial-locale={locale}
   data-i18n-json={JSON.stringify(copy)}
 >
@@ -109,19 +109,13 @@ const initial = copy[locale];
     y: number;
   }
 
+  interface Pt3 extends Pt {
+    z: number;
+  }
+
   interface CritSpring {
     v: number;
     vel: number;
-  }
-
-  interface FurStrand {
-    boneIdx: number;
-    tAlong: number;
-    uWidth: number;
-    angOff: number;
-    len: number;
-    shade: number;
-    kind: 'edgeL' | 'edgeR' | 'interior' | 'white';
   }
 
   interface LocaleStrings {
@@ -142,129 +136,67 @@ const initial = copy[locale];
   const LOGICAL_W = 440;
   const LOGICAL_H = 284;
 
-  // Constant rigid vertebral segment lengths (total = 123px)
-  const BONE_LEN = [18, 18, 17, 16, 15, 14, 13, 12];
-  // Sleek tapered weasel half-widths along joints J[0..8]
-  const JOINT_WIDTHS = [18.5, 19.5, 18.2, 16.5, 15.0, 13.8, 13.0, 12.6, 12.2];
-  // Constant foreleg segment lengths (upper arm L1=18, forearm L2=17)
-  const LIMB_L1 = 18;
-  const LIMB_L2 = 17;
+  // Constant rigid vertebral segment lengths (total = 132px; invariant error always 0.000)
+  const BONE_LEN = [20, 19, 18, 17, 16, 15, 14, 13];
+  // Expressive fur-free mustelid taper: deep anchored hips, trim waist, supple ribcage, slender neck
+  const JOINT_WIDTHS = [19.4, 18.8, 17.0, 14.6, 13.8, 12.6, 11.2, 10.8, 12.6];
 
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
-  // Critically damped spring integrator (zeta = 0.96 -> crisp, zero jelly wobble)
+  // Substepped critically damped spring integrator (zeta = 0.96 -> frame-rate independent, zero instability)
   function stepCritSpring(s: CritSpring, target: number, omega: number, dt: number): number {
+    const sub = Math.max(1, Math.ceil((dt * omega) / 0.25));
+    const h = dt / sub;
     const k = omega * omega;
     const c = 2 * 0.96 * omega;
-    const acc = (target - s.v) * k - s.vel * c;
-    s.vel += acc * dt;
-    s.v += s.vel * dt;
+    for (let i = 0; i < sub; i++) {
+      const acc = (target - s.v) * k - s.vel * c;
+      s.vel += acc * h;
+      s.v += s.vel * h;
+    }
     return s.v;
   }
 
-  // Deterministic PRNG for noise-free fur hair placement
-  function makeRng(seed: number) {
-    let a = seed >>> 0;
-    return () => {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  function evalCubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): { pt: Pt; tx: number; ty: number } {
+    const mt = 1 - t;
+    const mt2 = mt * mt;
+    const t2 = t * t;
+    const pt = {
+      x: mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x,
+      y: mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y,
     };
+    const dx = 3 * mt2 * (p1.x - p0.x) + 6 * mt * t * (p2.x - p1.x) + 3 * t2 * (p3.x - p2.x);
+    const dy = 3 * mt2 * (p1.y - p0.y) + 6 * mt * t * (p2.y - p1.y) + 3 * t2 * (p3.y - p2.y);
+    const len = Math.hypot(dx, dy) || 1;
+    return { pt, tx: dx / len, ty: dy / len };
   }
 
-  function generateFurStrands(): FurStrand[] {
-    const rnd = makeRng(4042026);
-    const list: FurStrand[] = [];
-
-    // Left & right silhouette edge hairs (soft fuzzy mammalian outline)
-    for (let i = 0; i < 220; i++) {
-      const boneIdx = Math.floor(rnd() * 8);
-      const isLeft = i % 2 === 0;
-      list.push({
-        boneIdx,
-        tAlong: rnd(),
-        uWidth: 0.94 + rnd() * 0.08,
-        angOff: (isLeft ? -1 : 1) * (0.28 + rnd() * 0.34),
-        len: 2.2 + rnd() * 2.6,
-        shade: rnd(),
-        kind: isLeft ? 'edgeL' : 'edgeR',
-      });
-    }
-
-    // Interior russet dorsal/flank hairs + border feathering between russet & ivory chest
-    for (let i = 0; i < 200; i++) {
-      const boneIdx = Math.floor(rnd() * 8);
-      const isWhite = rnd() < 0.34;
-      list.push({
-        boneIdx,
-        tAlong: rnd(),
-        uWidth: isWhite ? -0.36 + rnd() * 0.68 : (rnd() < 0.5 ? -0.92 + rnd() * 0.38 : 0.34 + rnd() * 0.58),
-        angOff: (rnd() - 0.5) * 0.22,
-        len: 2.6 + rnd() * 3.0,
-        shade: rnd(),
-        kind: isWhite ? 'white' : 'interior',
-      });
-    }
-    return list;
-  }
-
-  function solveRigid2BoneIK(sh: Pt, wr: Pt, isLeft: boolean): { sh: Pt; el: Pt; wr: Pt } {
-    const dx = wr.x - sh.x;
-    const dy = wr.y - sh.y;
-    const rawD = Math.hypot(dx, dy) || 1;
-    const d = clamp(rawD, 5, LIMB_L1 + LIMB_L2 - 1.2);
-    const wAdj = { x: sh.x + (dx / rawD) * d, y: sh.y + (dy / rawD) * d };
-    const baseAng = Math.atan2(wAdj.y - sh.y, wAdj.x - sh.x);
-    const cosA = clamp((LIMB_L1 * LIMB_L1 + d * d - LIMB_L2 * LIMB_L2) / (2 * LIMB_L1 * d), -1, 1);
-    const bend = Math.acos(cosA);
-    const e1 = { x: sh.x + Math.cos(baseAng + bend) * LIMB_L1, y: sh.y + Math.sin(baseAng + bend) * LIMB_L1 };
-    const e2 = { x: sh.x + Math.cos(baseAng - bend) * LIMB_L1, y: sh.y + Math.sin(baseAng - bend) * LIMB_L1 };
-    const pref = { x: isLeft ? -0.82 : 0.82, y: 0.56 };
-    const mid = { x: (sh.x + wAdj.x) * 0.5, y: (sh.y + wAdj.y) * 0.5 };
-    const dot1 = (e1.x - mid.x) * pref.x + (e1.y - mid.y) * pref.y;
-    const dot2 = (e2.x - mid.x) * pref.x + (e2.y - mid.y) * pref.y;
-    return { sh, el: dot1 >= dot2 ? e1 : e2, wr: wAdj };
-  }
-
-  function drawQuadraticRibbon(ctx: CanvasRenderingContext2D, leftPts: Pt[], rightPts: Pt[]) {
-    const all = [...leftPts, ...rightPts.slice().reverse()];
-    if (all.length < 3) return;
+  function traceClosedSmooth(ctx: CanvasRenderingContext2D, pts: Pt[]) {
+    if (pts.length < 3) return;
     ctx.beginPath();
-    const startMid = { x: (all[all.length - 1].x + all[0].x) * 0.5, y: (all[all.length - 1].y + all[0].y) * 0.5 };
+    const startMid = { x: (pts[pts.length - 1].x + pts[0].x) * 0.5, y: (pts[pts.length - 1].y + pts[0].y) * 0.5 };
     ctx.moveTo(startMid.x, startMid.y);
-    for (let i = 0; i < all.length; i++) {
-      const curr = all[i];
-      const next = all[(i + 1) % all.length];
+    for (let i = 0; i < pts.length; i++) {
+      const curr = pts[i];
+      const next = pts[(i + 1) % pts.length];
       const mid = { x: (curr.x + next.x) * 0.5, y: (curr.y + next.y) * 0.5 };
       ctx.quadraticCurveTo(curr.x, curr.y, mid.x, mid.y);
     }
     ctx.closePath();
   }
 
-  function drawTaperedLimbSegment(
-    ctx: CanvasRenderingContext2D,
-    a: Pt,
-    b: Pt,
-    ra: number,
-    rb: number,
-  ) {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-    const ang = Math.atan2(dy, dx);
+  function drawOpenSmooth(ctx: CanvasRenderingContext2D, pts: Pt[]) {
+    if (pts.length < 2) return;
     ctx.beginPath();
-    ctx.moveTo(a.x + nx * ra, a.y + ny * ra);
-    ctx.lineTo(b.x + nx * rb, b.y + ny * rb);
-    ctx.arc(b.x, b.y, rb, ang + Math.PI * 0.5, ang - Math.PI * 0.5, true);
-    ctx.lineTo(a.x - nx * ra, a.y - ny * ra);
-    ctx.arc(a.x, a.y, ra, ang - Math.PI * 0.5, ang + Math.PI * 0.5, true);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mid = { x: (pts[i].x + pts[i + 1].x) * 0.5, y: (pts[i].y + pts[i + 1].y) * 0.5 };
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mid.x, mid.y);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last.x, last.y);
   }
 
   function initStoatBurrows() {
@@ -283,8 +215,6 @@ const initial = copy[locale];
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-
-      const furStrands = generateFurStrands();
 
       const rawMap = root.dataset.i18nJson
         ? (JSON.parse(root.dataset.i18nJson) as Record<BurrowLocale, LocaleStrings>)
@@ -362,18 +292,20 @@ const initial = copy[locale];
           let blinkClock = 2.9;
           let isBlinking = false;
 
-          // Critically damped biomechanical channels
-          const emergS: CritSpring = { v: 0.68, vel: 0 };
-          const spineLeanS: CritSpring = { v: 0, vel: 0 };
+          // Critically damped biomechanical channels (two-wave spine for fluid follow-through)
+          const emergS: CritSpring = { v: 0.56, vel: 0 };
+          const spineBaseLeanS: CritSpring = { v: 0, vel: 0 };
+          const spineUpperLeanS: CritSpring = { v: 0, vel: 0 };
           const spinePitchS: CritSpring = { v: 0, vel: 0 };
           const yawS: CritSpring = { v: 0, vel: 0 };
           const pitchS: CritSpring = { v: 0, vel: 0 };
           const rollS: CritSpring = { v: 0, vel: 0 };
           const blinkS: CritSpring = { v: 0, vel: 0 };
           const pawChestBlendS: CritSpring = { v: 0, vel: 0 };
-          const pawDartX_S: CritSpring = { v: 0, vel: 0 };
-          const pawDartY_S: CritSpring = { v: 0, vel: 0 };
+          const pawDartX_S: CritSpring = { v: 220, vel: 0 };
+          const pawDartY_S: CritSpring = { v: 180, vel: 0 };
           const pawDartMixS: CritSpring = { v: 0, vel: 0 };
+          const pawLeadSideS: CritSpring = { v: 1, vel: 0 };
           const tailWagS: CritSpring = { v: 0, vel: 0 };
 
           let diveJob: null | { t: number } = null;
@@ -411,7 +343,7 @@ const initial = copy[locale];
             ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-            // 1. Read theme CSS tokens cleanly for burrow backdrop matching card surface
+            // 1. Burrow Backdrop & Smooth Seam-Free Earth Mound
             const cs = getComputedStyle(document.documentElement);
             const raisedCol = cs.getPropertyValue('--bg-raised').trim() || (isLight ? '#f5f5f7' : '#1d1d1f');
             const borderHair = cs.getPropertyValue('--border-hairline').trim() || (isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)');
@@ -431,7 +363,7 @@ const initial = copy[locale];
             ctx.lineTo(412, cy + 2);
             ctx.stroke();
 
-            // Burrow mound back lip & deep dark tunnel pit
+            // Outer mound plate
             ctx.fillStyle = raisedCol;
             ctx.strokeStyle = borderStrong;
             ctx.lineWidth = 1.5;
@@ -440,6 +372,7 @@ const initial = copy[locale];
             ctx.fill();
             ctx.stroke();
 
+            // Deep dark burrow hole
             const pitGrad = ctx.createRadialGradient(cx, cy + 4, 12, cx, cy, 94);
             pitGrad.addColorStop(0, '#040508');
             pitGrad.addColorStop(0.68, '#0b0e14');
@@ -449,25 +382,25 @@ const initial = copy[locale];
             ctx.ellipse(cx, cy, 91, 19.5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Subtle compacted earth rim ring inside burrow hole
             ctx.strokeStyle = isLight ? 'rgba(92, 62, 42, 0.25)' : 'rgba(255, 255, 255, 0.08)';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.ellipse(cx, cy + 1, 86, 17.5, 0, Math.PI * 1.05, Math.PI * 1.95);
             ctx.stroke();
 
-            // 2. Compute Fixed-Length Forward-Kinematics Vertebrae J[0..8]
+            // 2. Rigid Forward-Kinematics Two-Wave Spine J[0..8]
+            // Anchor rootY stays at 232..388 so base hips are always submerged behind the rim even in tall periscope!
             const em = clamp(emergS.v, 0, 1.04);
-            const periscopeBlend = clamp((em - 0.66) / 0.3, 0, 1);
-            const breath = Math.sin(elapsed * 2.15) * 0.018;
+            const periscopeBlend = clamp((em - 0.56) / 0.36, 0, 1);
+            const breath = Math.sin(elapsed * 2.15) * 0.015;
 
-            const rootX = lerp(220, 232, clamp(em, 0, 1));
-            const rootY = lerp(388, 212, em);
+            const rootX = lerp(220, 217, clamp(em, 0, 1));
+            const rootY = lerp(388, 232, em);
 
-            // Base subtle 3/4 arch straightens gently in upright periscope lookout
-            const archScale = lerp(1.0, 0.28, periscopeBlend);
-            const archAngles = [0.06, 0.09, 0.04, -0.05, -0.10, -0.10, -0.05, -0.01];
-            const leanWeights = [0.04, 0.09, 0.17, 0.30, 0.48, 0.70, 0.90, 1.0];
+            const archScale = lerp(1.0, 0.72, periscopeBlend);
+            const archAngles = [0.14, 0.16, 0.08, -0.04, -0.14, -0.15, -0.07, 0.02];
+            const baseWeights = [0.08, 0.16, 0.26, 0.36, 0.38, 0.30, 0.16, 0.06];
+            const upperWeights = [0.0, 0.02, 0.06, 0.14, 0.28, 0.48, 0.74, 0.96];
 
             const joints: Pt[] = [{ x: rootX, y: rootY }];
             const alphas: number[] = [];
@@ -476,8 +409,9 @@ const initial = copy[locale];
             for (let i = 0; i < BONE_LEN.length; i++) {
               const a =
                 archAngles[i] * archScale +
-                spineLeanS.v * leanWeights[i] +
-                spinePitchS.v * (0.25 + leanWeights[i] * 0.55) +
+                spineBaseLeanS.v * baseWeights[i] +
+                spineUpperLeanS.v * upperWeights[i] +
+                spinePitchS.v * (0.24 + upperWeights[i] * 0.48) +
                 (i === 3 || i === 4 ? breath * 0.4 : 0);
               alphas.push(a);
               const prev = joints[i];
@@ -494,7 +428,6 @@ const initial = copy[locale];
             root.dataset.headYaw = yawS.v.toFixed(2);
             root.dataset.emergence = em.toFixed(2);
 
-            // Joint tangents T[i] (pointing up along spine) & right normals N[i]
             const frames = joints.map((_, i) => {
               const p0 = joints[Math.max(0, i - 1)];
               const p1 = joints[Math.min(joints.length - 1, i + 1)];
@@ -504,10 +437,256 @@ const initial = copy[locale];
               return { tx: dx / d, ty: dy / d, nx: -dy / d, ny: dx / d };
             });
 
-            // Notice standard canvas Y-down: moving UP (0,-1) -> nx = -(-1) = +1 (RIGHT!), ny = 0
-            // So LEFT side = p - n*w, RIGHT side = p + n*w
+            // 3. True 3D Head Projection centered at skull pivot H
+            const hPos: Pt = { x: joints[8].x, y: joints[8].y - 3 };
+            const yaw = clamp(yawS.v, -1, 1);
+            const pitch = clamp(pitchS.v, -1, 1);
+            const headRoll = clamp(alphas[7] * 0.42 + rollS.v, -0.30, 0.30);
+            const blink = clamp(blinkS.v, 0, 1);
 
-            // 3. Tunnel Clip (everything inside pit opening & above pit mouth is visible)
+            const theta = yaw * 0.68;
+            const phi = -pitch * 0.38;
+            const cosT = Math.cos(theta);
+            const sinT = Math.sin(theta);
+            const cosP = Math.cos(phi);
+            const sinP = Math.sin(phi);
+            const cosR = Math.cos(headRoll);
+            const sinR = Math.sin(headRoll);
+
+            const proj3D = (x: number, y: number, z: number): Pt3 => {
+              const y1 = y * cosP - z * sinP;
+              const z1 = y * sinP + z * cosP;
+              const x2 = x * cosT + z1 * sinT;
+              const z2 = -x * sinT + z1 * cosT;
+              const xr = x2 * cosR - y1 * sinR;
+              const yr = x2 * sinR + y1 * cosR;
+              return { x: hPos.x + xr, y: hPos.y + yr, z: z2 };
+            };
+
+            const ribPulse = 1 + Math.sin(elapsed * 2.15) * 0.02;
+            const W = JOINT_WIDTHS.map((w, i) => w * (i >= 2 && i <= 5 ? ribPulse : 1) * lerp(1, 0.94, periscopeBlend));
+
+            // 4. Smooth Curved Forelimb Choreography & Poses (anatomical upper-chest shoulder height)
+            const chestAnchor: Pt = {
+              x: lerp(joints[5].x, joints[6].x, 0.72),
+              y: lerp(joints[5].y, joints[6].y, 0.72) + 1,
+            };
+            const chestNormal = {
+              nx: lerp(frames[5].nx, frames[6].nx, 0.72),
+              ny: lerp(frames[5].ny, frames[6].ny, 0.72),
+              tx: lerp(frames[5].tx, frames[6].tx, 0.72),
+              ty: lerp(frames[5].ty, frames[6].ty, 0.72),
+            };
+            const chestW = lerp(W[5], W[6], 0.72);
+
+            // Shoulders anchor cleanly on OUTER russet flank (0.84 * chestW) so arms emerge from russet shoulders
+            const yawShOff = yaw * 2.6;
+            const shL: Pt = { x: chestAnchor.x - chestNormal.nx * (chestW * 0.84) + yawShOff, y: chestAnchor.y };
+            const shR: Pt = { x: chestAnchor.x + chestNormal.nx * (chestW * 0.84) + yawShOff, y: chestAnchor.y };
+
+            const swayAnchor = clamp(spineBaseLeanS.v * 6, -5, 5);
+            const rimGripL: Pt = { x: clamp(cx + swayAnchor - 14.5, 192, 224), y: cy + 15.0 };
+            const rimGripR: Pt = { x: clamp(cx + swayAnchor + 14.5, 218, 250), y: cy + 15.2 };
+
+            // Periscope posture: paws tucked cleanly against upper chest contour (zero jug-handle loops)
+            const chestTuckL: Pt = { x: chestAnchor.x - chestNormal.nx * 5.2 + yawShOff * 0.6, y: chestAnchor.y + 18.0 };
+            const chestTuckR: Pt = { x: chestAnchor.x + chestNormal.nx * 5.2 + yawShOff * 0.6, y: chestAnchor.y + 19.5 };
+
+            const chestMix = clamp(pawChestBlendS.v, 0, 1);
+            const dartMix = clamp(pawDartMixS.v, 0, 1);
+            const retractMix = smoothstep(clamp((0.53 - em) / 0.08, 0, 1));
+            const sinkDepth = Math.max(0, 0.46 - em) * 105;
+
+            let targetWL: Pt = {
+              x: lerp(rimGripL.x, chestTuckL.x, chestMix),
+              y: lerp(rimGripL.y, chestTuckL.y, chestMix),
+            };
+            let targetWR: Pt = {
+              x: lerp(rimGripR.x, chestTuckR.x, chestMix),
+              y: lerp(rimGripR.y, chestTuckR.y, chestMix),
+            };
+
+            let leadPawWeightL = 0;
+            let leadPawWeightR = 0;
+            if (dartMix > 0.01) {
+              // Agile lead paw swats directly out toward cursor target while off-paw tucks smoothly for balance!
+              const leadRight = pawLeadSideS.v >= 0;
+              if (leadRight) {
+                leadPawWeightR = dartMix;
+                targetWR = { x: lerp(rimGripR.x, pawDartX_S.v, dartMix), y: lerp(rimGripR.y, pawDartY_S.v, dartMix) };
+                targetWL = {
+                  x: lerp(rimGripL.x, chestTuckL.x, dartMix * 0.85),
+                  y: lerp(rimGripL.y, chestTuckL.y, dartMix * 0.85),
+                };
+              } else {
+                leadPawWeightL = dartMix;
+                targetWL = { x: lerp(rimGripL.x, pawDartX_S.v, dartMix), y: lerp(rimGripL.y, pawDartY_S.v, dartMix) };
+                targetWR = {
+                  x: lerp(rimGripR.x, chestTuckR.x, dartMix * 0.85),
+                  y: lerp(rimGripR.y, chestTuckR.y, dartMix * 0.85),
+                };
+              }
+            }
+
+            if (retractMix > 0.01) {
+              const overLipL: Pt = { x: chestAnchor.x - 8.5, y: Math.min(cy + 4, chestAnchor.y + 18) + sinkDepth };
+              const overLipR: Pt = { x: chestAnchor.x + 8.5, y: Math.min(cy + 4, chestAnchor.y + 18) + sinkDepth };
+              targetWL = { x: lerp(targetWL.x, overLipL.x, retractMix), y: lerp(targetWL.y, overLipL.y, retractMix) };
+              targetWR = { x: lerp(targetWR.x, overLipR.x, retractMix), y: lerp(targetWR.y, overLipR.y, retractMix) };
+            }
+
+            const renderCurvedForelimb = (sh: Pt, wr: Pt, isLeft: boolean, strikeMix: number) => {
+              if (em < 0.28) return;
+              const side = isLeft ? -1 : 1;
+              const dx = wr.x - sh.x;
+              const dy = wr.y - sh.y;
+              const rawD = Math.hypot(dx, dy) || 1;
+              const maxReach = lerp(37, 56, strikeMix);
+              const d = clamp(rawD, 8, maxReach);
+              const wPt: Pt = { x: sh.x + (dx / rawD) * d, y: sh.y + (dy / rawD) * d };
+              const ux = (wPt.x - sh.x) / d;
+              const uy = (wPt.y - sh.y) / d;
+
+              // Continuous non-flipping curve normal oriented smoothly along outer arm arc
+              const n1x = -uy;
+              const n1y = ux;
+              const prefX = side * 0.85;
+              const prefY = strikeMix > 0.35 ? 0.50 : 0.52;
+              const sgn = n1x * prefX + n1y * prefY >= 0 ? 1 : -1;
+              const bnx = n1x * sgn;
+              const bny = n1y * sgn;
+
+              const bow = lerp(lerp(3.8, 3.5, chestMix), 2.2, strikeMix);
+              const baseOutTanX = -chestNormal.tx + side * chestNormal.nx * 0.42;
+              const baseOutTanY = -chestNormal.ty + side * chestNormal.ny * 0.42;
+              const baseOutLen = Math.hypot(baseOutTanX, baseOutTanY) || 1;
+              const shTanRawX = lerp(baseOutTanX / baseOutLen, ux, strikeMix * 0.72);
+              const shTanRawY = lerp(baseOutTanY / baseOutLen, uy, strikeMix * 0.72);
+              const shTanLen = Math.hypot(shTanRawX, shTanRawY) || 1;
+
+              const c1: Pt = {
+                x: sh.x + (shTanRawX / shTanLen) * (d * 0.38) + bnx * (bow * 0.55),
+                y: sh.y + (shTanRawY / shTanLen) * (d * 0.38) + bny * (bow * 0.55),
+              };
+              const c2: Pt = {
+                x: sh.x + ux * (d * 0.68) + bnx * bow,
+                y: sh.y + uy * (d * 0.68) + bny * bow,
+              };
+
+              // Contact shadow directly under supporting rim paw
+              const plantedContact = Math.max(0, 1 - chestMix - strikeMix - retractMix);
+              if (plantedContact > 0.05) {
+                ctx.fillStyle = `rgba(0, 0, 0, ${(0.28 * plantedContact).toFixed(2)})`;
+                ctx.beginPath();
+                ctx.ellipse(wPt.x, wPt.y + 4.4, 7.6, 2.7, 0, 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              const steps = 12;
+              const outerEdge: Pt[] = [];
+              const innerEdge: Pt[] = [];
+              let endTan = { tx: ux, ty: uy };
+
+              for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const { pt, tx, ty } = evalCubic(sh, c1, c2, wPt, t);
+                if (i === steps) endTan = { tx, ty };
+                let onx = -ty;
+                let ony = tx;
+                if (onx * bnx + ony * bny < 0) {
+                  onx = -onx;
+                  ony = -ony;
+                }
+                const rad = lerp(5.0, 3.9, Math.pow(t, 0.72));
+                outerEdge.push({ x: pt.x + onx * rad, y: pt.y + ony * rad });
+                innerEdge.push({ x: pt.x - onx * rad, y: pt.y - ony * rad });
+              }
+
+              // Seamless shoulder russet coat blending smoothly down into creamy wrist
+              const limbGrad = ctx.createLinearGradient(sh.x, sh.y, wPt.x, wPt.y);
+              limbGrad.addColorStop(0, isLeft ? '#cc6b32' : '#b75a26');
+              limbGrad.addColorStop(0.55, isLeft ? '#de8c55' : '#c87743');
+              limbGrad.addColorStop(0.84, '#f3e1c8');
+              limbGrad.addColorStop(1, '#fcf8ee');
+
+              ctx.fillStyle = limbGrad;
+              traceClosedSmooth(ctx, [...outerEdge, ...innerEdge.slice().reverse()]);
+              ctx.fill();
+
+              if (isLight) {
+                ctx.strokeStyle = 'rgba(120, 48, 16, 0.28)';
+                ctx.lineWidth = 0.95;
+                ctx.lineCap = 'round';
+                drawOpenSmooth(ctx, outerEdge.slice(2));
+                ctx.stroke();
+              }
+
+              // Soft inner-arm fold line ONLY below armpit so shoulder merges seamlessly into coat
+              ctx.strokeStyle = isLight ? 'rgba(120, 50, 18, 0.22)' : 'rgba(98, 40, 14, 0.20)';
+              ctx.lineWidth = 0.88;
+              ctx.lineCap = 'round';
+              drawOpenSmooth(ctx, innerEdge.slice(3, -1));
+              ctx.stroke();
+
+              // Soft creamy-ivory 3-toed paw following arm end direction & natural wrist relaxation
+              const wristAngle = Math.atan2(endTan.ty, endTan.tx) - Math.PI * 0.5;
+              const pawTilt = lerp(
+                lerp(clamp(wristAngle * 0.35 + side * 0.10, -0.35, 0.35), side * -0.45, chestMix),
+                clamp(wristAngle, -1.1, 1.1),
+                strikeMix,
+              );
+              ctx.save();
+              ctx.translate(wPt.x, wPt.y + 1.2);
+              ctx.rotate(pawTilt);
+
+              const pawGrad = ctx.createRadialGradient(-0.8, -0.8, 0.8, 0, 1, 7.2);
+              pawGrad.addColorStop(0, '#fcf9f1');
+              pawGrad.addColorStop(1, '#e4d5be');
+              ctx.fillStyle = pawGrad;
+              ctx.beginPath();
+              ctx.ellipse(0, 0.8, 5.4, 3.8, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.arc(-2.8, 2.8, 1.8, 0, Math.PI * 2);
+              ctx.arc(0, 3.4, 1.9, 0, Math.PI * 2);
+              ctx.arc(2.8, 2.8, 1.8, 0, Math.PI * 2);
+              ctx.fill();
+
+              if (isLight) {
+                ctx.strokeStyle = 'rgba(120, 48, 16, 0.24)';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+
+              ctx.strokeStyle = 'rgba(130, 88, 64, 0.34)';
+              ctx.lineWidth = 0.75;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(-1.4, 1.7);
+              ctx.lineTo(-1.6, 4.1);
+              ctx.moveTo(1.4, 1.7);
+              ctx.lineTo(1.6, 4.1);
+              ctx.stroke();
+
+              if (strikeMix > 0.38) {
+                ctx.strokeStyle = '#241610';
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(-2.8, 4.4);
+                ctx.lineTo(-3.0, 5.8);
+                ctx.moveTo(0, 5.0);
+                ctx.lineTo(0, 6.5);
+                ctx.moveTo(2.8, 4.4);
+                ctx.lineTo(3.0, 5.8);
+                ctx.stroke();
+              }
+              ctx.restore();
+            };
+
+            const limbsInFront = em >= 0.46;
+
+            // 5. Tunnel Clip (pit interior & open upper frame)
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(-40, -60);
@@ -519,312 +698,275 @@ const initial = copy[locale];
             ctx.closePath();
             ctx.clip();
 
-            // 4. Short Low Mustela nivalis Brush Tail (behind low hip J[1], retracts with emergence)
-            if (em > 0.34) {
-              const tailVis = clamp((em - 0.34) / 0.25, 0, 1);
-              const tb = { x: joints[1].x + frames[1].nx * 11, y: joints[1].y - 8 };
-              const tPts: Pt[] = [
-                tb,
-                { x: tb.x + 12 * tailVis, y: tb.y - 3 + tailWagS.v * 0.3 },
-                { x: tb.x + 25 * tailVis, y: tb.y - 4 + tailWagS.v * 0.7 },
-                { x: tb.x + 37 * tailVis, y: tb.y - 1 + tailWagS.v * 1.1 },
-              ];
-              const tFrames = tPts.map((_, i) => {
-                const a = tPts[Math.max(0, i - 1)];
-                const b = tPts[Math.min(tPts.length - 1, i + 1)];
-                const dx = b.x - a.x;
-                const dy = b.y - a.y;
-                const l = Math.hypot(dx, dy) || 1;
-                return { nx: -dy / l, ny: dx / l, tx: dx / l, ty: dy / l };
-              });
-              const tW = [7.6, 6.4, 4.4, 1.8];
-              const tGrad = ctx.createLinearGradient(tPts[0].x, tPts[0].y, tPts[3].x, tPts[3].y);
-              tGrad.addColorStop(0, '#853813');
-              tGrad.addColorStop(0.5, '#ba5e29');
-              tGrad.addColorStop(1, '#d77f49');
-              ctx.fillStyle = tGrad;
-              drawQuadraticRibbon(
-                ctx,
-                tPts.map((p, i) => ({ x: p.x - tFrames[i].nx * tW[i], y: p.y - tFrames[i].ny * tW[i] })),
-                [
-                  ...tPts.map((p, i) => ({ x: p.x + tFrames[i].nx * tW[i], y: p.y + tFrames[i].ny * tW[i] })),
-                  { x: tPts[3].x + tFrames[3].tx * 3, y: tPts[3].y + tFrames[3].ty * 3 },
-                ],
-              );
-              ctx.fill();
+            // 6. Connected Upward S-Curved Stoat Tail with Dark Tip (anchored right inside hip behind torso)
+            if (em > 0.48) {
+              const tailVis = smoothstep(clamp((em - 0.48) / 0.24, 0, 1));
+              const hipBaseY = clamp(joints[1].y + 4, cy + 6, cy + 16);
+              const t0: Pt = { x: joints[1].x + 5, y: hipBaseY };
+              const tc1: Pt = { x: t0.x + 15 * tailVis, y: hipBaseY - 4 * tailVis };
+              const tc2: Pt = { x: t0.x + 25 * tailVis + tailWagS.v * 0.5, y: hipBaseY - 17 * tailVis };
+              const tp3: Pt = {
+                x: t0.x + 31 * tailVis + tailWagS.v,
+                y: hipBaseY - 31 * tailVis + Math.abs(tailWagS.v) * 0.16,
+              };
 
-              // Tail fur wisps
-              ctx.strokeStyle = 'rgba(227, 146, 93, 0.45)';
-              ctx.lineWidth = 1.05;
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              for (let k = 0; k < 14; k++) {
-                const idx = k % 3;
-                const p = tPts[idx];
-                const fn = tFrames[idx];
-                const sgn = k % 2 === 0 ? 1 : -1;
-                const sx = p.x + fn.nx * sgn * tW[idx] * 0.85;
-                const sy = p.y + fn.ny * sgn * tW[idx] * 0.85;
-                ctx.moveTo(sx, sy);
-                ctx.lineTo(sx + fn.tx * 3.8 + fn.nx * sgn * 1.8, sy + fn.ty * 3.8 + fn.ny * sgn * 1.8);
-              }
-              ctx.stroke();
-            }
-
-            // 5. Continuous Russet Dorsal & Lateral Torso/Neck Coat
-            const ribPulse = 1 + Math.sin(elapsed * 2.15) * 0.025;
-            const W = JOINT_WIDTHS.map((w, i) => w * (i >= 2 && i <= 5 ? ribPulse : 1) * lerp(1, 0.92, periscopeBlend));
-            const leftCoat = joints.map((p, i) => ({ x: p.x - frames[i].nx * W[i], y: p.y - frames[i].ny * W[i] }));
-            const rightCoat = joints.map((p, i) => ({ x: p.x + frames[i].nx * W[i], y: p.y + frames[i].ny * W[i] }));
-
-            const bodyGrad = ctx.createLinearGradient(
-              joints[8].x - 20,
-              joints[8].y,
-              joints[1].x + 22,
-              joints[2].y,
-            );
-            bodyGrad.addColorStop(0, '#de8750');
-            bodyGrad.addColorStop(0.45, '#be622d');
-            bodyGrad.addColorStop(1, '#7f330f');
-
-            ctx.fillStyle = bodyGrad;
-            drawQuadraticRibbon(ctx, leftCoat, rightCoat);
-            ctx.fill();
-            if (isLight) {
-              ctx.strokeStyle = 'rgba(105, 42, 12, 0.30)';
-              ctx.lineWidth = 1.1;
-              ctx.stroke();
-            }
-
-            // 6. Centered Snowy-Ivory Throat & Chest Blaze (STRICTLY inside inner chest between russet shoulders!)
-            const yawChestBias = yawS.v * 0.14;
-            const wShift = clamp(yawChestBias - 0.05, -0.22, 0.18);
-            const W_WHITE_L = [0.46, 0.50, 0.52, 0.54, 0.52, 0.50, 0.48, 0.46, 0.44];
-            const W_WHITE_R = [0.36, 0.40, 0.44, 0.48, 0.46, 0.44, 0.42, 0.42, 0.44];
-
-            const leftWhite = joints.map((p, i) => ({
-              x: p.x - frames[i].nx * W[i] * clamp(W_WHITE_L[i] - wShift, 0.25, 0.7),
-              y: p.y - frames[i].ny * W[i] * clamp(W_WHITE_L[i] - wShift, 0.25, 0.7),
-            }));
-            const rightWhite = joints.map((p, i) => ({
-              x: p.x + frames[i].nx * W[i] * clamp(W_WHITE_R[i] + wShift, 0.25, 0.7),
-              y: p.y + frames[i].ny * W[i] * clamp(W_WHITE_R[i] + wShift, 0.25, 0.7),
-            }));
-
-            const bibGrad = ctx.createLinearGradient(joints[7].x - 8, joints[8].y, joints[3].x + 12, joints[2].y);
-            bibGrad.addColorStop(0, '#fcfaf4');
-            bibGrad.addColorStop(0.65, '#ede1cf');
-            bibGrad.addColorStop(1, '#cbb9a1');
-            ctx.fillStyle = bibGrad;
-            drawQuadraticRibbon(ctx, leftWhite, rightWhite);
-            ctx.fill();
-
-            // Subtle under-chin anatomical shadow cast by the lower jaw onto upper ivory throat
-            ctx.fillStyle = 'rgba(92, 42, 18, 0.20)';
-            ctx.beginPath();
-            ctx.ellipse(joints[8].x + yawS.v * 2, joints[8].y + 7, 10.5, 5.5, alphas[7] * 0.4, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 7. Deterministic Multi-Pass Fur Strands across Spine, Flanks & White/Russet Demarcation
-            ctx.lineCap = 'round';
-            for (const f of furStrands) {
-              const p0 = joints[f.boneIdx];
-              const p1 = joints[f.boneIdx + 1];
-              const px = lerp(p0.x, p1.x, f.tAlong);
-              const py = lerp(p0.y, p1.y, f.tAlong);
-              const nx = lerp(frames[f.boneIdx].nx, frames[f.boneIdx + 1].nx, f.tAlong);
-              const ny = lerp(frames[f.boneIdx].ny, frames[f.boneIdx + 1].ny, f.tAlong);
-              const tx = lerp(frames[f.boneIdx].tx, frames[f.boneIdx + 1].tx, f.tAlong);
-              const ty = lerp(frames[f.boneIdx].ty, frames[f.boneIdx + 1].ty, f.tAlong);
-              const bw = lerp(W[f.boneIdx], W[f.boneIdx + 1], f.tAlong);
-
-              let sx = px + nx * bw * f.uWidth;
-              let sy = py + ny * bw * f.uWidth;
-              let dirX = tx;
-              let dirY = ty;
-
-              if (f.kind === 'edgeL') {
-                sx = px - nx * bw * f.uWidth;
-                sy = py - ny * bw * f.uWidth;
-                dirX = -tx * 0.72 - nx * 0.68;
-                dirY = -ty * 0.72 - ny * 0.68;
-                ctx.strokeStyle = f.shade > 0.5 ? 'rgba(227, 142, 88, 0.52)' : 'rgba(173, 86, 40, 0.48)';
-                ctx.lineWidth = 1.05;
-              } else if (f.kind === 'edgeR') {
-                sx = px + nx * bw * f.uWidth;
-                sy = py + ny * bw * f.uWidth;
-                dirX = -tx * 0.72 + nx * 0.68;
-                dirY = -ty * 0.72 + ny * 0.68;
-                ctx.strokeStyle = f.shade > 0.5 ? 'rgba(186, 94, 43, 0.50)' : 'rgba(130, 54, 18, 0.46)';
-                ctx.lineWidth = 1.05;
-              } else if (f.kind === 'white') {
-                dirX = -tx + f.angOff * 0.5;
-                dirY = -ty + f.angOff * 0.3;
-                ctx.strokeStyle = f.shade > 0.45 ? 'rgba(255, 252, 245, 0.55)' : 'rgba(205, 188, 166, 0.40)';
-                ctx.lineWidth = 0.9;
-              } else {
-                dirX = -tx + f.angOff * 0.5;
-                dirY = -ty + f.angOff * 0.3;
-                ctx.strokeStyle = f.shade > 0.5 ? 'rgba(229, 149, 96, 0.32)' : 'rgba(122, 49, 15, 0.28)';
-                ctx.lineWidth = 0.95;
+              const tSteps = 10;
+              const tLeft: Pt[] = [];
+              const tRight: Pt[] = [];
+              for (let i = 0; i <= tSteps; i++) {
+                const u = i / tSteps;
+                const { pt, tx, ty } = evalCubic(t0, tc1, tc2, tp3, u);
+                const r = lerp(6.6, 2.8, u);
+                const nx = -ty;
+                const ny = tx;
+                tLeft.push({ x: pt.x - nx * r, y: pt.y - ny * r });
+                tRight.push({ x: pt.x + nx * r, y: pt.y + ny * r });
               }
 
-              ctx.beginPath();
-              ctx.moveTo(sx, sy);
-              ctx.lineTo(sx + dirX * f.len, sy + dirY * f.len);
-              ctx.stroke();
-            }
+              const tailGrad = ctx.createLinearGradient(t0.x, t0.y, tp3.x, tp3.y);
+              tailGrad.addColorStop(0, '#9c4316');
+              tailGrad.addColorStop(0.56, '#cc6c34');
+              tailGrad.addColorStop(0.76, '#231510');
+              tailGrad.addColorStop(1, '#180f0b');
 
-            // 8. 2.5D Parallax Mustelid Head at Skull Pivot J[8]
-            const hPos = joints[8];
-            const headRoll = clamp(alphas[7] * 0.45 + rollS.v, -0.34, 0.34);
-            const yaw = clamp(yawS.v, -1, 1);
-            const pitch = clamp(pitchS.v, -1, 1);
-            const blink = clamp(blinkS.v, 0, 1);
-
-            ctx.save();
-            ctx.translate(hPos.x, hPos.y - 4);
-            ctx.rotate(headRoll);
-
-            // Helper to draw low side-set rounded weasel cup ear (strictly below forehead crown!)
-            const drawLowEar = (side: -1 | 1) => {
-              const ex = side * 16.5 - yaw * 3.8;
-              const ey = -4.5 - pitch * 2.1;
-              const scale = 1 - 0.16 * Math.max(0, side * yaw * -1);
-              ctx.save();
-              ctx.translate(ex, ey);
-              ctx.scale(side * scale, scale);
-              // Outer low rounded russet ear cup projecting sideways (below crown -15.5)
-              ctx.fillStyle = '#a84f22';
-              ctx.beginPath();
-              ctx.moveTo(-2, 4);
-              ctx.quadraticCurveTo(9, 4, 9.5, -3.5);
-              ctx.quadraticCurveTo(6.5, -10.2, 0.5, -7.5);
-              ctx.quadraticCurveTo(-2.5, -5, -2, 4);
+              ctx.fillStyle = tailGrad;
+              traceClosedSmooth(ctx, [...tLeft, ...tRight.slice().reverse()]);
               ctx.fill();
               if (isLight) {
-                ctx.strokeStyle = 'rgba(105, 42, 12, 0.28)';
+                ctx.strokeStyle = 'rgba(105, 42, 12, 0.24)';
                 ctx.lineWidth = 0.9;
                 ctx.stroke();
               }
-              // Recessed dark inner ear hollow
-              ctx.fillStyle = '#471e0b';
+            }
+
+            // 7. Far Ear behind continuous head/neck coat
+            const earBaseL = proj3D(-13.8, -4.6, -3.0);
+            const earBaseR = proj3D(13.8, -4.6, -3.0);
+
+            const drawEar = (side: -1 | 1, earPt: Pt3) => {
+              const s = clamp(1 + earPt.z * 0.012, 0.84, 1.06);
+              ctx.save();
+              ctx.translate(earPt.x, earPt.y);
+              ctx.rotate(headRoll);
+              ctx.scale(side * s, s);
+
+              ctx.fillStyle = '#b95926';
               ctx.beginPath();
-              ctx.ellipse(3.6, -1.8, 3.6, 3.4, -0.35, 0, Math.PI * 2);
+              ctx.moveTo(-2.5, 4.0);
+              ctx.quadraticCurveTo(8.2, 4.2, 8.8, -2.4);
+              ctx.quadraticCurveTo(6.4, -8.2, 0.4, -6.0);
+              ctx.quadraticCurveTo(-2.6, -4.0, -2.5, 4.0);
+              ctx.closePath();
               ctx.fill();
-              // Soft pale inner rim hairs
-              ctx.strokeStyle = '#ead9c3';
-              ctx.lineWidth = 1.05;
+
+              if (isLight) {
+                ctx.strokeStyle = 'rgba(120, 48, 16, 0.28)';
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.moveTo(0.4, -6.0);
+                ctx.quadraticCurveTo(6.4, -8.2, 8.8, -2.4);
+                ctx.quadraticCurveTo(8.2, 4.2, -2.5, 4.0);
+                ctx.stroke();
+              }
+
+              ctx.fillStyle = '#4e220e';
+              ctx.beginPath();
+              ctx.ellipse(3.1, -1.2, 3.0, 2.8, -0.32, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.strokeStyle = '#efe0cb';
+              ctx.lineWidth = 1.2;
               ctx.lineCap = 'round';
               ctx.beginPath();
-              ctx.moveTo(0.8, 1.4);
-              ctx.lineTo(3.6, -0.5);
-              ctx.moveTo(1.2, -2.5);
-              ctx.lineTo(4.0, -3.0);
+              ctx.arc(2.8, -1.1, 2.5, -0.5, Math.PI * 0.75);
               ctx.stroke();
+
               ctx.restore();
             };
 
-            // Draw far ear behind head silhouette first
-            if (yaw >= 0) drawLowEar(-1);
-            else drawLowEar(1);
-            if (yaw >= 0) drawLowEar(1);
-            else drawLowEar(-1);
+            const nearIsLeft = earBaseL.z >= earBaseR.z;
+            if (nearIsLeft) drawEar(1, earBaseR);
+            else drawEar(-1, earBaseL);
 
-            // Broad, low, flat-crowned skull & plump cheek ruffs
-            const skullShiftX = yaw * 1.4;
-            const skullShiftY = pitch * 1.2;
-            const skullGrad = ctx.createRadialGradient(
-              skullShiftX - 4,
-              skullShiftY - 8,
-              3,
-              skullShiftX,
-              skullShiftY,
-              24,
-            );
-            skullGrad.addColorStop(0, '#df8a54');
-            skullGrad.addColorStop(0.55, '#be622d');
-            skullGrad.addColorStop(1, '#873712');
-            ctx.fillStyle = skullGrad;
-            ctx.beginPath();
-            ctx.moveTo(-12.5, 11);
-            ctx.bezierCurveTo(-19.5, 8.5, -21.0 + yaw * 1.5, -1.5, -16.5 + skullShiftX * 0.4, -10.5);
-            ctx.bezierCurveTo(-10.5, -15.8 + skullShiftY * 0.4, 10.5, -15.8 + skullShiftY * 0.4, 16.5 + skullShiftX * 0.4, -10.5);
-            ctx.bezierCurveTo(21.0 + yaw * 1.5, -1.5, 19.5, 8.5, 12.5, 11);
-            ctx.quadraticCurveTo(0, 14.2, -12.5, 11);
-            ctx.closePath();
+            // 8. Continuous Russet Body, Submerged Base Extension & Sleek Low-Crown Skull
+            const pTempleL = proj3D(-13.2, 2.0, -0.8);
+            const pTempleR = proj3D(13.2, 2.0, -0.8);
+            const pBrowL = proj3D(-13.4, -6.8, -0.6);
+            const pFlatBrowL = proj3D(-6.6, -11.4, 0.4);
+            const pCrown = proj3D(0, -12.0, -0.8);
+            const pFlatBrowR = proj3D(6.6, -11.4, 0.4);
+            const pBrowR = proj3D(13.4, -6.8, -0.6);
+            const pCheekL = proj3D(-15.0, 1.4, 2.2);
+            const pCheekR = proj3D(15.0, 1.4, 2.2);
+
+            const leftCoat = joints.map((p, i) => ({ x: p.x - frames[i].nx * W[i], y: p.y - frames[i].ny * W[i] }));
+            const rightCoat = joints.map((p, i) => ({ x: p.x + frames[i].nx * W[i], y: p.y + frames[i].ny * W[i] }));
+            // Extend 24px root downward so hips always submerge cleanly behind burrow lip & AO pit fade
+            const extBaseL: Pt = { x: leftCoat[0].x + 0.5, y: leftCoat[0].y + 24 };
+            const extBaseR: Pt = { x: rightCoat[0].x - 0.5, y: rightCoat[0].y + 24 };
+
+            // Project protruding 3D snout onto head silhouette outline when turning left/right
+            const turnMag = Math.abs(yaw);
+            const snoutSide = yaw >= 0 ? 1 : -1;
+            const snoutSilhouette = turnMag > 0.2 ? [proj3D(snoutSide * 4.5, 0.2, 13.8)] : [];
+
+            const fullRussetOutline: Pt[] = [
+              extBaseL,
+              ...leftCoat,
+              { x: lerp(leftCoat[8].x, pTempleL.x, 0.55), y: lerp(leftCoat[8].y, pTempleL.y, 0.55) },
+              pCheekL,
+              ...(yaw < -0.2 ? snoutSilhouette : []),
+              pBrowL,
+              pFlatBrowL,
+              pCrown,
+              pFlatBrowR,
+              pBrowR,
+              ...(yaw > 0.2 ? snoutSilhouette : []),
+              pCheekR,
+              { x: lerp(rightCoat[8].x, pTempleR.x, 0.55), y: lerp(rightCoat[8].y, pTempleR.y, 0.55) },
+              ...rightCoat.slice().reverse(),
+              extBaseR,
+            ];
+
+            const coatGrad = ctx.createLinearGradient(hPos.x - 18, hPos.y - 14, joints[1].x + 22, joints[2].y);
+            coatGrad.addColorStop(0, '#e68d57');
+            coatGrad.addColorStop(0.48, '#cc6b32');
+            coatGrad.addColorStop(1, '#933e15');
+
+            ctx.fillStyle = coatGrad;
+            traceClosedSmooth(ctx, fullRussetOutline);
             ctx.fill();
+
+            // Strictly clipped subtle dome light (ZERO bleed outside head outline on any background!)
+            ctx.save();
+            traceClosedSmooth(ctx, fullRussetOutline);
+            ctx.clip();
+            const pDomeHl = proj3D(-2.0, -7.2, 2.5);
+            const domeGrad = ctx.createRadialGradient(pDomeHl.x, pDomeHl.y, 1.5, pDomeHl.x, pDomeHl.y, 13);
+            domeGrad.addColorStop(0, 'rgba(248, 178, 128, 0.28)');
+            domeGrad.addColorStop(1, 'rgba(230, 141, 87, 0)');
+            ctx.fillStyle = domeGrad;
+            ctx.beginPath();
+            ctx.arc(pDomeHl.x, pDomeHl.y, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
             if (isLight) {
-              ctx.strokeStyle = 'rgba(105, 42, 12, 0.30)';
-              ctx.lineWidth = 1.0;
+              ctx.strokeStyle = 'rgba(120, 48, 16, 0.30)';
+              ctx.lineWidth = 1.05;
+              traceClosedSmooth(ctx, fullRussetOutline);
               ctx.stroke();
             }
 
-            // Cheek ruff fur wisps
-            ctx.strokeStyle = 'rgba(232, 152, 98, 0.55)';
-            ctx.lineWidth = 1.0;
-            ctx.beginPath();
-            for (const sgn of [-1, 1]) {
-              const bx = sgn * 18.2 + yaw * 1.2;
-              ctx.moveTo(bx, -1);
-              ctx.lineTo(bx + sgn * 2.8, 1.2);
-              ctx.moveTo(bx - sgn * 0.4, 2.5);
-              ctx.lineTo(bx + sgn * 2.6, 5.0);
+            // 9. Near Ear smoothly tucked over side temple
+            if (nearIsLeft) {
+              drawEar(-1, earBaseL);
+              ctx.fillStyle = '#cf7038';
+              ctx.beginPath();
+              ctx.arc(lerp(earBaseL.x, pBrowL.x, 0.45), lerp(earBaseL.y, pCheekL.y, 0.55), 3.4, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              drawEar(1, earBaseR);
+              ctx.fillStyle = '#c5642d';
+              ctx.beginPath();
+              ctx.arc(lerp(earBaseR.x, pBrowR.x, 0.45), lerp(earBaseR.y, pCheekR.y, 0.55), 3.4, 0, Math.PI * 2);
+              ctx.fill();
             }
+
+            // 10. Unified Creamy-Ivory Chest, Throat, Chin & Protruding 3D Muzzle Mask
+            const yawChestBias = yaw * 0.14;
+            const wShift = clamp(yawChestBias - 0.04, -0.20, 0.18);
+            const W_WHITE_L = [0.40, 0.44, 0.44, 0.44, 0.40, 0.39, 0.40, 0.41, 0.44];
+            const W_WHITE_R = [0.34, 0.38, 0.40, 0.41, 0.38, 0.37, 0.38, 0.39, 0.44];
+
+            const leftWhite = joints.map((p, i) => ({
+              x: p.x - frames[i].nx * W[i] * clamp(W_WHITE_L[i] - wShift, 0.24, 0.62),
+              y: p.y - frames[i].ny * W[i] * clamp(W_WHITE_L[i] - wShift, 0.24, 0.62),
+            }));
+            const rightWhite = joints.map((p, i) => ({
+              x: p.x + frames[i].nx * W[i] * clamp(W_WHITE_R[i] + wShift, 0.24, 0.62),
+              y: p.y + frames[i].ny * W[i] * clamp(W_WHITE_R[i] + wShift, 0.24, 0.62),
+            }));
+            const extWhiteL: Pt = { x: leftWhite[0].x, y: leftWhite[0].y + 24 };
+            const extWhiteR: Pt = { x: rightWhite[0].x, y: rightWhite[0].y + 24 };
+
+            const pMaskL = proj3D(-12.6, 3.2, 3.4);
+            const pMaskUpL = proj3D(-7.8, 1.5, 8.2);
+            const pBridge = proj3D(0, 0.1, 12.6);
+            const pMaskUpR = proj3D(7.8, 1.5, 8.2);
+            const pMaskR = proj3D(12.6, 3.2, 3.4);
+
+            const unifiedCreamPath: Pt[] = [
+              extWhiteL,
+              ...leftWhite,
+              { x: lerp(leftWhite[8].x, pMaskL.x, 0.52), y: lerp(leftWhite[8].y, pMaskL.y, 0.52) },
+              pMaskL,
+              pMaskUpL,
+              pBridge,
+              pMaskUpR,
+              pMaskR,
+              { x: lerp(rightWhite[8].x, pMaskR.x, 0.52), y: lerp(rightWhite[8].y, pMaskR.y, 0.52) },
+              ...rightWhite.slice().reverse(),
+              extWhiteR,
+            ];
+
+            const creamGrad = ctx.createLinearGradient(hPos.x - 6, hPos.y, joints[2].x + 12, joints[1].y);
+            creamGrad.addColorStop(0, '#fcf8ee');
+            creamGrad.addColorStop(0.58, '#f3e7d1');
+            creamGrad.addColorStop(1, '#dccbb2');
+            ctx.fillStyle = creamGrad;
+            traceClosedSmooth(ctx, unifiedCreamPath);
+            ctx.fill();
+
+            // Delicate warm jawline crescent shadow directly under chin
+            const pJawC = proj3D(0, 7.2, 7.2);
+            const jawShL = proj3D(-5.8, 6.0, 5.2);
+            const jawShR = proj3D(5.8, 6.0, 5.2);
+            ctx.strokeStyle = 'rgba(136, 72, 38, 0.15)';
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(jawShL.x, jawShL.y);
+            ctx.quadraticCurveTo(pJawC.x, pJawC.y + 1.2, jawShR.x, jawShR.y);
             ctx.stroke();
 
-            // Snowy-white lower cheeks, chin & upper lip mask (russet bridge sweeps over nose between eyes!)
-            const muzzleX = yaw * 6.8;
-            const muzzleY = 2.6 + pitch * 4.5;
-            const maskGrad = ctx.createLinearGradient(0, -1, 0, 13);
-            maskGrad.addColorStop(0, '#fcfaf4');
-            maskGrad.addColorStop(1, '#e6d8c5');
-            ctx.fillStyle = maskGrad;
+            // Russet nose-bridge blaze from forehead between eyes
+            const brTopL = proj3D(-3.2, -4.4, 7.8);
+            const brTopR = proj3D(3.2, -4.4, 7.8);
+            const brTip = proj3D(0, 0.0, 13.4);
+            ctx.fillStyle = 'rgba(202, 102, 48, 0.72)';
             ctx.beginPath();
-            ctx.moveTo(-15.5 + yaw * 2.5, 3.0 + pitch * 1.2);
-            ctx.quadraticCurveTo(-10 + muzzleX * 0.6, 0.5 + muzzleY * 0.4, muzzleX, muzzleY + 0.6);
-            ctx.quadraticCurveTo(10 + muzzleX * 0.6, 0.5 + muzzleY * 0.4, 15.5 + yaw * 2.5, 3.0 + pitch * 1.2);
-            ctx.quadraticCurveTo(15.2, 10.5, 8.5, 12.5);
-            ctx.quadraticCurveTo(0, 14.0, -8.5, 12.5);
-            ctx.quadraticCurveTo(-15.2, 10.5, -15.5 + yaw * 2.5, 3.0 + pitch * 1.2);
+            ctx.moveTo(brTopL.x, brTopL.y);
+            ctx.quadraticCurveTo(lerp(brTopL.x, brTip.x, 0.65), lerp(brTopL.y, brTip.y, 0.65), brTip.x, brTip.y);
+            ctx.quadraticCurveTo(lerp(brTopR.x, brTip.x, 0.65), lerp(brTopR.y, brTip.y, 0.65), brTopR.x, brTopR.y);
             ctx.closePath();
             ctx.fill();
 
-            // Subtle russet nose bridge fur above muzzle
-            ctx.fillStyle = 'rgba(176, 86, 40, 0.65)';
-            ctx.beginPath();
-            ctx.moveTo(-4.2 + yaw * 3.5, -2.5 + pitch * 2.0);
-            ctx.quadraticCurveTo(muzzleX, muzzleY + 1.2, 4.2 + yaw * 3.5, -2.5 + pitch * 2.0);
-            ctx.quadraticCurveTo(yaw * 3.2, -5.0, -4.2 + yaw * 3.5, -2.5 + pitch * 2.0);
-            ctx.fill();
-
-            // Realistic dark obsidian-brown mustelid bead eyes (NO anime sclera circles!)
+            // 11. Alert 3D Foreshortened Glossy Bead Eyes
             const drawEye = (side: -1 | 1) => {
-              const ex = side * 8.4 + yaw * 4.4;
-              const ey = -3.4 + pitch * 3.0;
-              const foreShorten = 1 - 0.16 * Math.max(0, side * yaw * -1);
-              const ew = 3.55 * foreShorten;
-              const eh = 3.75 * lerp(1, 0.12, blink);
+              const ep = proj3D(side * 7.4, -2.4, 8.2);
+              const foreshorten = clamp(Math.cos(theta + side * 0.40), 0.56, 1.04);
+              const ew = 3.35 * foreshorten;
+              const eh = 3.55 * lerp(1, 0.10, blink);
 
               ctx.save();
-              ctx.translate(ex, ey);
+              ctx.translate(ep.x, ep.y);
+              ctx.rotate(headRoll);
 
-              // Soft pale fur lower eye rim
-              ctx.strokeStyle = 'rgba(247, 236, 218, 0.55)';
-              ctx.lineWidth = 1.05;
+              ctx.strokeStyle = 'rgba(250, 240, 224, 0.52)';
+              ctx.lineWidth = 0.9;
               ctx.beginPath();
-              ctx.ellipse(0, 0.4, ew + 0.9, Math.max(eh + 0.6, 1.2), 0, 0.15, Math.PI - 0.15);
+              ctx.ellipse(0, 0.35, ew + 0.75, Math.max(eh + 0.45, 1.0), 0, 0.15, Math.PI - 0.15);
               ctx.stroke();
 
-              // Dark skin eye-rim & glossy obsidian-espresso eye
               ctx.fillStyle = '#180f0b';
               ctx.beginPath();
-              ctx.ellipse(0, 0, ew + 0.4, Math.max(eh + 0.3, 0.9), 0, 0, Math.PI * 2);
+              ctx.ellipse(0, 0, ew + 0.35, Math.max(eh + 0.25, 0.85), 0, 0, Math.PI * 2);
               ctx.fill();
 
-              const eyeG = ctx.createRadialGradient(-ew * 0.25, -eh * 0.25, 0.3, 0, 0, ew + 0.5);
-              eyeG.addColorStop(0, '#0a0706');
-              eyeG.addColorStop(0.68, '#261309');
+              const eyeG = ctx.createRadialGradient(-ew * 0.25, -eh * 0.25, 0.3, 0, 0, ew + 0.4);
+              eyeG.addColorStop(0, '#090706');
+              eyeG.addColorStop(0.68, '#281409');
               eyeG.addColorStop(1, '#4f2410');
               ctx.fillStyle = eyeG;
               ctx.beginPath();
@@ -832,23 +974,21 @@ const initial = copy[locale];
               ctx.fill();
 
               if (blink < 0.55) {
-                // Crisp subtle window reflection + pinpoint wet glint
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
                 ctx.beginPath();
-                ctx.ellipse(-ew * 0.32, -eh * 0.34, 1.15 * foreShorten, 0.85, -0.35, 0, Math.PI * 2);
+                ctx.ellipse(-ew * 0.30, -eh * 0.34, 1.08 * foreshorten, 0.8, -0.35, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = 'rgba(245, 230, 211, 0.72)';
+                ctx.fillStyle = 'rgba(248, 234, 214, 0.72)';
                 ctx.beginPath();
-                ctx.arc(ew * 0.28, eh * 0.32, 0.48, 0, Math.PI * 2);
+                ctx.arc(ew * 0.28, eh * 0.30, 0.44, 0, Math.PI * 2);
                 ctx.fill();
               }
 
-              // Cinnamon furred upper eyelid sweep when blinking
               if (blink > 0.04) {
-                ctx.fillStyle = '#b95d2a';
+                ctx.fillStyle = '#c86832';
                 ctx.beginPath();
-                ctx.ellipse(0, -eh * (1 - blink) * 0.5, ew + 0.6, eh * blink + 0.8, 0, 0, Math.PI * 2);
+                ctx.ellipse(0, -eh * (1 - blink) * 0.5, ew + 0.55, eh * blink + 0.75, 0, 0, Math.PI * 2);
                 ctx.fill();
               }
               ctx.restore();
@@ -857,288 +997,113 @@ const initial = copy[locale];
             drawEye(-1);
             drawEye(1);
 
-            // Protruding 3D Muzzle, Plump Whisker Pads & Dark Wet Rhinarium Nose
+            // 12. Protruding 3D Whisker Pads, Wet Nose & Soft Inquisitive Muzzle Smile (no grumpy frown!)
+            const sniffOff = state === 'peeking' || state === 'periscope' ? Math.sin(elapsed * 24) * 0.55 : 0;
+            const pPadL = proj3D(-3.1, 2.5, 12.6);
+            const pPadR = proj3D(3.1, 2.5, 12.6);
+            const pNose = proj3D(0, 0.6 + sniffOff, 14.0);
+            const pPhiltrum = proj3D(0, 3.6 + sniffOff * 0.4, 13.0);
+            const pCornerL = proj3D(-3.2, 3.3, 12.2);
+            const pCornerR = proj3D(3.2, 3.3, 12.2);
+
+            ctx.fillStyle = '#fcf9f1';
+            ctx.beginPath();
+            ctx.ellipse(pPadL.x, pPadL.y, 3.4, 2.3, headRoll - 0.08, 0, Math.PI * 2);
+            ctx.ellipse(pPadR.x, pPadR.y, 3.4, 2.3, headRoll + 0.08, 0, Math.PI * 2);
+            ctx.fill();
+
             ctx.save();
-            ctx.translate(muzzleX, muzzleY);
-
-            // Subtle muzzle shadow beneath snout & chin
-            ctx.fillStyle = 'rgba(130, 108, 90, 0.18)';
+            ctx.translate(pNose.x, pNose.y);
+            ctx.rotate(headRoll);
+            ctx.fillStyle = '#1a1110';
             ctx.beginPath();
-            ctx.ellipse(0, 4.4, 7.2, 3.2, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Plump snowy whisker pads
-            ctx.fillStyle = '#fcfaf5';
-            ctx.beginPath();
-            ctx.ellipse(-3.6, 3.2, 3.8, 2.6, -0.1, 0, Math.PI * 2);
-            ctx.ellipse(3.6, 3.2, 3.8, 2.6, 0.1, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Snout nose micro-sniff tremor in peeking/periscope
-            const sniffOff = state === 'peeking' || state === 'periscope' ? Math.sin(elapsed * 24) * 0.65 : 0;
-            ctx.translate(0, sniffOff);
-
-            // Sculpted wet dark rhinarium (#191110) + nostrils + top shine
-            ctx.fillStyle = '#191110';
-            ctx.beginPath();
-            ctx.moveTo(-3.2, -0.4);
-            ctx.quadraticCurveTo(0, -1.8, 3.2, -0.4);
-            ctx.quadraticCurveTo(3.3, 1.8, 0, 3.2);
-            ctx.quadraticCurveTo(-3.3, 1.8, -3.2, -0.4);
+            ctx.moveTo(-2.7, -0.3);
+            ctx.quadraticCurveTo(0, -1.5, 2.7, -0.3);
+            ctx.quadraticCurveTo(2.8, 1.5, 0, 2.7);
+            ctx.quadraticCurveTo(-2.8, 1.5, -2.7, -0.3);
             ctx.closePath();
             ctx.fill();
 
-            ctx.strokeStyle = 'rgba(130, 104, 96, 0.72)';
-            ctx.lineWidth = 0.85;
+            ctx.strokeStyle = 'rgba(138, 110, 100, 0.72)';
+            ctx.lineWidth = 0.78;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(-1.7, -0.7);
-            ctx.quadraticCurveTo(0, -1.3, 1.7, -0.7);
+            ctx.moveTo(-1.3, -0.5);
+            ctx.quadraticCurveTo(0, -1.0, 1.3, -0.5);
+            ctx.stroke();
+            ctx.restore();
+
+            // Gentle alert mustelid "w" muzzle curve (warm taupe, lifted corners -> curious expression)
+            ctx.strokeStyle = '#4a2c1d';
+            ctx.lineWidth = 0.9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pNose.x, pNose.y + 2.4);
+            ctx.lineTo(pPhiltrum.x, pPhiltrum.y);
+            ctx.moveTo(pCornerL.x, pCornerL.y);
+            ctx.quadraticCurveTo(lerp(pCornerL.x, pPhiltrum.x, 0.55), pPhiltrum.y + 1.0, pPhiltrum.x, pPhiltrum.y);
+            ctx.quadraticCurveTo(lerp(pCornerR.x, pPhiltrum.x, 0.55), pPhiltrum.y + 1.0, pCornerR.x, pCornerR.y);
             ctx.stroke();
 
-            // Philtrum & natural closed carnivore lip
-            ctx.strokeStyle = '#3b251c';
-            ctx.lineWidth = 1.05;
+            // Two subtle tapered whiskers per cheek
+            const wFlexX = clamp(-yawS.vel * 0.38, -2.6, 2.6);
+            const wFlexY = clamp(-pitchS.vel * 0.32 + sniffOff, -2.0, 2.0);
+            ctx.strokeStyle = isLight ? 'rgba(110, 74, 52, 0.38)' : 'rgba(246, 236, 222, 0.46)';
+            ctx.lineWidth = 0.72;
             ctx.beginPath();
-            ctx.moveTo(0, 3.0);
-            ctx.lineTo(0, 4.5);
-            ctx.moveTo(-3.4, 5.2);
-            ctx.quadraticCurveTo(-1.4, 3.8, 0, 4.7);
-            ctx.quadraticCurveTo(1.4, 3.8, 3.4, 5.2);
-            ctx.stroke();
-
-            // 10 Fine tapered ivory whiskers flexing softly with velocity
-            const wFlexX = clamp(-yawS.vel * 0.45, -3.2, 3.2);
-            const wFlexY = clamp(-pitchS.vel * 0.4 + sniffOff * 1.4, -2.5, 2.5);
-            ctx.strokeStyle = isLight ? 'rgba(105, 76, 58, 0.62)' : 'rgba(248, 240, 228, 0.72)';
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            for (const sgn of [-1, 1]) {
-              const rows = [
-                [2.2, 24, -1.5, 2.5],
-                [2.8, 28, 1.0, 4.0],
-                [3.4, 27, 3.8, 7.2],
-                [4.0, 22, 6.2, 10.0],
-                [4.4, 17, 8.0, 12.0],
-              ];
-              for (const [oy, lx, cyOff, eyOff] of rows) {
-                ctx.moveTo(sgn * 4.8, oy);
-                ctx.quadraticCurveTo(
-                  sgn * (lx * 0.55),
-                  oy + cyOff + wFlexY * 0.4,
-                  sgn * lx + wFlexX,
-                  oy + eyOff + wFlexY,
-                );
-              }
+            for (const sgn of [-1, 1] as const) {
+              const base = sgn < 0 ? pPadL : pPadR;
+              const startX = base.x + sgn * 1.9;
+              ctx.moveTo(startX, base.y - 0.3);
+              ctx.quadraticCurveTo(startX + sgn * 7.5, base.y - 1.1 + wFlexY * 0.3, startX + sgn * 14 + wFlexX, base.y + 0.7 + wFlexY);
+              ctx.moveTo(startX, base.y + 0.7);
+              ctx.quadraticCurveTo(startX + sgn * 6.5, base.y + 1.1 + wFlexY * 0.3, startX + sgn * 12.5 + wFlexX, base.y + 3.0 + wFlexY);
             }
             ctx.stroke();
-            ctx.restore(); // muzzle
-            ctx.restore(); // head
 
-            // 9. Tunnel Interior Ambient Occlusion Shadow (fades lower emerging body naturally inside dark hole!)
-            const tunnelAoGrad = ctx.createLinearGradient(0, cy - 8, 0, cy + 28);
+            // Retracted limbs drawn strictly inside tunnel clip behind foreground rim (zero transparent ghosting)
+            if (!limbsInFront) {
+              renderCurvedForelimb(shL, targetWL, true, 0);
+              renderCurvedForelimb(shR, targetWR, false, 0);
+            }
+
+            // 13. Tunnel Interior Ambient Occlusion Shadow (strictly inside pit oval — zero corner boxes!)
+            const tunnelAoGrad = ctx.createLinearGradient(0, cy - 1, 0, cy + 20);
             tunnelAoGrad.addColorStop(0, 'rgba(6, 8, 12, 0)');
-            tunnelAoGrad.addColorStop(1, 'rgba(6, 8, 12, 0.72)');
+            tunnelAoGrad.addColorStop(0.55, 'rgba(5, 7, 11, 0.58)');
+            tunnelAoGrad.addColorStop(1, 'rgba(4, 5, 8, 0.96)');
             ctx.fillStyle = tunnelAoGrad;
-            ctx.fillRect(120, cy - 8, 200, 38);
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 91, 19.5, 0, 0, Math.PI * 2);
+            ctx.fill();
 
             ctx.restore(); // End tunnel clip
 
-            // 10. Foreground Burrow Earth Rim (cleanly seals bottom of tunnel opening)
+            // 14. Smooth Seamless Foreground Burrow Earth Rim (no boxy corner notches!)
             ctx.fillStyle = raisedCol;
             ctx.beginPath();
-            ctx.moveTo(124, cy);
-            ctx.bezierCurveTo(124, cy + 16, 168, cy + 24, cx, cy + 24);
-            ctx.bezierCurveTo(272, cy + 24, 316, cy + 16, 316, cy);
-            ctx.bezierCurveTo(316, cy + 22, 272, cy + 32, cx, cy + 32);
-            ctx.bezierCurveTo(168, cy + 32, 124, cy + 22, 124, cy);
+            ctx.ellipse(cx, cy, 108, 26, 0, 0, Math.PI, false);
+            ctx.ellipse(cx, cy, 91, 19.5, 0, Math.PI, 0, true);
             ctx.closePath();
             ctx.fill();
 
             ctx.strokeStyle = borderStrong;
-            ctx.lineWidth = 1.9;
+            ctx.lineWidth = 1.8;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(116, cy);
-            ctx.bezierCurveTo(116, cy + 19, 164, cy + 29, cx, cy + 29);
-            ctx.bezierCurveTo(276, cy + 29, 324, cy + 19, 324, cy);
+            ctx.ellipse(cx, cy, 108, 26, 0, 0.04 * Math.PI, 0.96 * Math.PI, false);
             ctx.stroke();
 
-            // 11. Rigid-Length Outer-Shoulder Forelegs & Snowy-Ivory Mustelid Paws
-            // Shoulders strictly on OUTER RUSSET FLANK of J[4] so limbs NEVER sprout out of center white chest!
-            const shL: Pt = { x: joints[4].x - frames[4].nx * (W[4] * 0.85), y: joints[4].y + 3 };
-            const shR: Pt = { x: joints[4].x + frames[4].nx * (W[4] * 0.85), y: joints[4].y + 3 };
-
-            const rimGripL: Pt = {
-              x: clamp(joints[4].x - 20, 190, 224),
-              y: cy + 8.5,
-            };
-            const rimGripR: Pt = {
-              x: clamp(joints[4].x + 20, 226, 258),
-              y: cy + 9.0,
-            };
-
-            const chestTuckL: Pt = {
-              x: joints[4].x - frames[4].nx * 8.5,
-              y: joints[4].y + 18,
-            };
-            const chestTuckR: Pt = {
-              x: joints[4].x + frames[4].nx * 8.5,
-              y: joints[4].y + 18.5,
-            };
-
-            const diveHideL: Pt = { x: joints[4].x - 7, y: joints[4].y + 20 };
-            const diveHideR: Pt = { x: joints[4].x + 7, y: joints[4].y + 20 };
-
-            const hideMix = clamp((0.46 - em) / 0.22, 0, 1);
-            const chestMix = clamp(pawChestBlendS.v, 0, 1);
-            const dartMix = clamp(pawDartMixS.v, 0, 1);
-
-            let targetWL: Pt = {
-              x: lerp(rimGripL.x, chestTuckL.x, chestMix),
-              y: lerp(rimGripL.y, chestTuckL.y, chestMix),
-            };
-            let targetWR: Pt = {
-              x: lerp(rimGripR.x, chestTuckR.x, chestMix),
-              y: lerp(rimGripR.y, chestTuckR.y, chestMix),
-            };
-
-            if (dartMix > 0.01) {
-              // Both nimble front paws dart forward together around target strike line (natural pounce!)
-              targetWL = {
-                x: lerp(targetWL.x, pawDartX_S.v - 11, dartMix),
-                y: lerp(targetWL.y, pawDartY_S.v + 1, dartMix),
-              };
-              targetWR = {
-                x: lerp(targetWR.x, pawDartX_S.v + 11, dartMix),
-                y: lerp(targetWR.y, pawDartY_S.v, dartMix),
-              };
+            // 15. Smooth Curved Forelimbs resting ON/over burrow rim
+            if (limbsInFront) {
+              renderCurvedForelimb(shL, targetWL, true, leadPawWeightL);
+              renderCurvedForelimb(shR, targetWR, false, leadPawWeightR);
             }
 
-            if (hideMix > 0.01) {
-              targetWL = { x: lerp(targetWL.x, diveHideL.x, hideMix), y: lerp(targetWL.y, diveHideL.y, hideMix) };
-              targetWR = { x: lerp(targetWR.x, diveHideR.x, hideMix), y: lerp(targetWR.y, diveHideR.y, hideMix) };
-            }
-
-            const renderForelimb = (sh: Pt, wr: Pt, isLeft: boolean) => {
-              if (em < 0.40) return; // Hidden neatly inside pit when peeking/underground
-              const limbVis = clamp((em - 0.40) / 0.16, 0, 1);
-              ctx.save();
-              ctx.globalAlpha = limbVis;
-
-              // Clip wrists only when hiding inside tunnel
-              if (hideMix > 0.35) {
-                ctx.beginPath();
-                ctx.rect(0, 0, LOGICAL_W, cy + 16);
-                ctx.clip();
-              }
-
-              const ik = solveRigid2BoneIK(sh, wr, isLeft);
-              const groundContact = Math.max(0, 1 - chestMix - dartMix - hideMix);
-
-              // Contact ambient shadow directly under paw when resting on burrow lip
-              if (groundContact > 0.05) {
-                ctx.fillStyle = `rgba(0, 0, 0, ${(0.28 * groundContact).toFixed(2)})`;
-                ctx.beginPath();
-                ctx.ellipse(ik.wr.x, ik.wr.y + 4.5, 8.2, 3.2, 0, 0, Math.PI * 2);
-                ctx.fill();
-              }
-
-              // Soft feathered shoulder fur ruff (blends arm seamlessly into outer russet fur)
-              const shGrad = ctx.createRadialGradient(ik.sh.x, ik.sh.y, 1.5, ik.sh.x, ik.sh.y, 7.2);
-              shGrad.addColorStop(0, isLeft ? 'rgba(202, 110, 55, 0.92)' : 'rgba(168, 79, 34, 0.92)');
-              shGrad.addColorStop(1, isLeft ? 'rgba(202, 110, 55, 0)' : 'rgba(168, 79, 34, 0)');
-              ctx.fillStyle = shGrad;
-              ctx.beginPath();
-              ctx.arc(ik.sh.x, ik.sh.y, 7.2, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Rigid tapered russet upper arm & forearm
-              ctx.fillStyle = isLeft ? '#c96b34' : '#ab5223';
-              drawTaperedLimbSegment(ctx, ik.sh, ik.el, 5.2, 4.3);
-              drawTaperedLimbSegment(ctx, ik.el, ik.wr, 4.3, 3.8);
-
-              if (isLight) {
-                ctx.strokeStyle = 'rgba(105, 42, 12, 0.25)';
-                ctx.lineWidth = 0.9;
-                ctx.stroke();
-              }
-
-              // Fine fur wisps across shoulder transition & outer forearm
-              const dx = ik.wr.x - ik.el.x;
-              const dy = ik.wr.y - ik.el.y;
-              ctx.strokeStyle = 'rgba(227, 146, 93, 0.48)';
-              ctx.lineWidth = 0.95;
-              ctx.beginPath();
-              ctx.moveTo(ik.sh.x - 1.5, ik.sh.y - 2);
-              ctx.lineTo(ik.sh.x + (isLeft ? -3.0 : 3.0), ik.sh.y + 3.2);
-              ctx.moveTo(ik.sh.x + 1.2, ik.sh.y - 1);
-              ctx.lineTo(ik.sh.x + (isLeft ? -1.5 : 2.2), ik.sh.y + 4.0);
-              ctx.moveTo(ik.el.x, ik.el.y);
-              ctx.lineTo(ik.el.x + (isLeft ? -2.2 : 2.2), ik.el.y + 3.2);
-              ctx.stroke();
-
-              // Snowy-white 4-toed mustelid paw at wrist tip
-              const pawAng = clamp(Math.atan2(dy, dx) - Math.PI * 0.5, -0.45, 0.45) * 0.35 + (isLeft ? -0.14 : 0.14);
-              ctx.save();
-              ctx.translate(ik.wr.x, ik.wr.y + 1.5);
-              ctx.rotate(pawAng);
-
-              const pawGrad = ctx.createRadialGradient(-1, -1, 1, 0, 1, 8.5);
-              pawGrad.addColorStop(0, '#fcfaf5');
-              pawGrad.addColorStop(1, '#dfd1be');
-              ctx.fillStyle = pawGrad;
-              ctx.beginPath();
-              ctx.ellipse(0, 1.2, 6.6, 4.6, 0, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Individual rounded white toes at front edge
-              ctx.beginPath();
-              ctx.arc(-4.2, 3.6, 2.0, 0, Math.PI * 2);
-              ctx.arc(-1.4, 4.4, 2.1, 0, Math.PI * 2);
-              ctx.arc(1.5, 4.4, 2.1, 0, Math.PI * 2);
-              ctx.arc(4.2, 3.6, 2.0, 0, Math.PI * 2);
-              ctx.fill();
-
-              // Subtle toe separation lines
-              ctx.strokeStyle = 'rgba(115, 86, 68, 0.48)';
-              ctx.lineWidth = 0.85;
-              ctx.beginPath();
-              ctx.moveTo(-2.7, 2.0);
-              ctx.lineTo(-2.9, 5.2);
-              ctx.moveTo(0, 2.1);
-              ctx.lineTo(0, 5.6);
-              ctx.moveTo(2.7, 2.0);
-              ctx.lineTo(2.9, 5.2);
-              ctx.stroke();
-
-              if (dartMix > 0.35) {
-                // Tiny subtle dark claws on pounce strike
-                ctx.strokeStyle = '#1b120e';
-                ctx.lineWidth = 1.05;
-                ctx.beginPath();
-                ctx.moveTo(-4.2, 5.2);
-                ctx.lineTo(-4.5, 6.8);
-                ctx.moveTo(-1.4, 6.0);
-                ctx.lineTo(-1.5, 7.6);
-                ctx.moveTo(1.5, 6.0);
-                ctx.lineTo(1.5, 7.6);
-                ctx.moveTo(4.2, 5.2);
-                ctx.lineTo(4.5, 6.8);
-                ctx.stroke();
-              }
-              ctx.restore();
-              ctx.restore();
-            };
-
-            // Draw left then right forelimb cleanly over front rim
-            renderForelimb(shL, targetWL, true);
-            renderForelimb(shR, targetWR, false);
-
-            // 12. Subtle crisp pounce ripple at strike spot (no glow, clean geometric hairline ring)
+            // 16. Subtle Strike Ripple at click/pounce target
             if (impactFx) {
               const p = clamp(impactFx.t / 0.34, 0, 1);
-              ctx.strokeStyle = impactFx.hit ? (isLight ? '#964015' : '#e38e58') : borderStrong;
+              ctx.strokeStyle = impactFx.hit ? (isLight ? '#964015' : '#e68d57') : borderStrong;
               ctx.globalAlpha = 1 - p;
               ctx.lineWidth = 1.8;
               ctx.beginPath();
@@ -1150,7 +1115,6 @@ const initial = copy[locale];
             ctx.restore();
           };
 
-          // Render exact calm Frame 0 immediately (covers both SSR hydrate & prefers-reduced-motion)
           renderScene();
 
           if (reduced) {
@@ -1170,8 +1134,14 @@ const initial = copy[locale];
 
           const executePounce = (targetX: number, targetY: number, isDirectTap: boolean) => {
             if (paused || state === 'hiding' || state === 'swatting' || state === 'peeking') return;
-            const tx = clamp(targetX, 154, 286);
+            const tx = clamp(targetX, 152, 288);
             const ty = clamp(targetY, 128, 224);
+            if (pawDartMixS.v < 0.08) {
+              pawDartX_S.v = clamp(tx, 168, 274);
+              pawDartY_S.v = clamp(ty, 144, 212);
+              pawDartX_S.vel = 0;
+              pawDartY_S.vel = 0;
+            }
             setState('stalking');
             swatJob = { tx, ty, isDirectTap, t: 0, hitChecked: false };
           };
@@ -1179,7 +1149,6 @@ const initial = copy[locale];
           const updatePhysics = (dt: number) => {
             elapsed += dt;
 
-            // Natural random-interval blink (single quick close/open)
             blinkClock -= dt;
             if (blinkClock <= 0 && !isBlinking) {
               isBlinking = true;
@@ -1192,8 +1161,9 @@ const initial = copy[locale];
             const dxNorm = pointerActive ? clamp((liveX - 220) / 170, -1, 1) : 0;
             const dyNorm = pointerActive ? clamp((liveY - 148) / 130, -1, 1) : 0;
 
-            let tEmerg = 0.68;
-            let tSpineLean = dxNorm * 0.24;
+            let tEmerg = 0.56;
+            let tSpineBaseLean = dxNorm * 0.22;
+            let tSpineUpperLean = dxNorm * 0.28;
             let tSpinePitch = Math.max(0, dyNorm) * 0.08;
             let tYaw = dxNorm;
             let tPitch = dyNorm * 0.85;
@@ -1201,14 +1171,16 @@ const initial = copy[locale];
             let tBlink = isBlinking ? 1 : 0;
             let tChestMix = 0;
             let tDartX = 220;
-            let tDartY = 205;
+            let tDartY = 180;
             let tDartMix = 0;
-            let tTailWag = Math.sin(elapsed * 2.2) * 2.4 - dxNorm * 3.0;
+            let tLeadSide = pawLeadSideS.v >= 0 ? 1 : -1;
+            let tTailWag = Math.sin(elapsed * 2.1) * 3.0 - dxNorm * 3.5;
 
             if (state === 'periscope') {
-              tEmerg = 0.96;
-              tSpineLean = dxNorm * 0.18;
-              tSpinePitch = -0.05;
+              tEmerg = 0.94;
+              tSpineBaseLean = dxNorm * 0.15;
+              tSpineUpperLean = dxNorm * 0.22;
+              tSpinePitch = -0.04;
               tChestMix = 1;
             }
 
@@ -1220,7 +1192,7 @@ const initial = copy[locale];
                 tEmerg = 0;
                 tPitch = 0.35;
                 tSpinePitch = 0.2;
-                tBlink = 0.4;
+                tBlink = 0.45;
               } else if (t < 0.85) {
                 setState('hiding');
                 tEmerg = 0;
@@ -1242,7 +1214,7 @@ const initial = copy[locale];
                 tPitch = -0.18;
                 tRoll = tYaw * 0.12;
               } else if (t < 2.32) {
-                tEmerg = 0.68;
+                tEmerg = 0.56;
                 tPitch = 0;
               } else {
                 diveJob = null;
@@ -1252,37 +1224,42 @@ const initial = copy[locale];
             } else if (swatJob) {
               swatJob.t += dt;
               const j = swatJob;
-              const windDur = j.isDirectTap ? 0.08 : 0.15;
-              const dartDur = 0.11;
-              const holdDur = 0.09;
-              const endRec = windDur + dartDur + holdDur + 0.22;
+              const windDur = j.isDirectTap ? 0.05 : 0.14;
+              const dartDur = 0.10;
+              const holdDur = 0.17;
+              const endRec = windDur + dartDur + holdDur + 0.20;
+              const aimNorm = clamp((j.tx - 220) / 90, -1, 1);
+              tLeadSide = aimNorm >= 0 ? 1 : -1;
 
               if (j.t < windDur) {
                 setState('stalking');
-                tEmerg = 0.56;
-                tSpineLean = clamp((j.tx - 220) / 120, -1, 1) * 0.14;
-                tSpinePitch = -0.12;
+                tEmerg = 0.52;
+                tSpineBaseLean = aimNorm * 0.14;
+                tSpineUpperLean = aimNorm * 0.18;
+                tSpinePitch = -0.14;
                 tYaw = clamp((j.tx - 220) / 100, -1, 1);
                 tPitch = clamp((j.ty - 150) / 90, -0.8, 0.8);
-                tBlink = 0.25;
-                tChestMix = 0.75;
+                tBlink = 0; // Wide-eyed intense predatory focus (never sleepy!)
+                tChestMix = 0.82;
+                tDartX = clamp(j.tx, 168, 274);
+                tDartY = clamp(j.ty, 144, 212);
               } else if (j.t < windDur + dartDur + holdDur) {
                 if (!j.isDirectTap && !j.hitChecked && Math.hypot(liveX - 220, liveY - 148) > 185) {
                   swatJob = null;
                   setState('idle');
                 } else {
                   setState('swatting');
-                  const aimNorm = clamp((j.tx - 220) / 90, -1, 1);
-                  tEmerg = 0.76;
-                  tSpineLean = aimNorm * 0.34;
+                  tEmerg = 0.78;
+                  tSpineBaseLean = aimNorm * 0.30;
+                  tSpineUpperLean = aimNorm * 0.46;
                   tSpinePitch = clamp((j.ty - 150) / 110, -0.35, 0.22);
                   tYaw = aimNorm;
                   tPitch = clamp((j.ty - 148) / 95, -0.8, 0.8);
-                  tBlink = 0.2;
-                  tDartX = clamp(j.tx, 178, 266);
-                  tDartY = clamp(j.ty, 172, 224);
+                  tBlink = 0; // Wide alert eyes during pounce
+                  tDartX = clamp(j.tx, 168, 274);
+                  tDartY = clamp(j.ty, 144, 212);
                   tDartMix = 1;
-                  tTailWag = -aimNorm * 6;
+                  tTailWag = -aimNorm * 7;
 
                   if (j.t >= windDur + dartDur * 0.9 && !j.hitChecked) {
                     j.hitChecked = true;
@@ -1300,7 +1277,7 @@ const initial = copy[locale];
                   }
                 }
               } else if (j.t < endRec) {
-                tEmerg = 0.68;
+                tEmerg = 0.56;
                 tDartMix = 0;
                 tChestMix = 0;
               } else {
@@ -1315,19 +1292,20 @@ const initial = copy[locale];
               if (impactFx.t > 0.34) impactFx = null;
             }
 
-            // Step critically damped springs (zero spongy bounce!)
-            const emergOmega = diveJob && diveJob.t < 0.35 ? 24 : swatJob ? 22 : 14;
+            const emergOmega = diveJob && diveJob.t < 0.35 ? 24 : swatJob ? 24 : 14;
             stepCritSpring(emergS, tEmerg, emergOmega, dt);
-            stepCritSpring(spineLeanS, tSpineLean, swatJob ? 22 : 11, dt);
+            stepCritSpring(spineBaseLeanS, tSpineBaseLean, swatJob ? 22 : 9.5, dt);
+            stepCritSpring(spineUpperLeanS, tSpineUpperLean, swatJob ? 26 : 16.5, dt);
             stepCritSpring(spinePitchS, tSpinePitch, swatJob ? 22 : 12, dt);
             stepCritSpring(yawS, tYaw, 18, dt);
             stepCritSpring(pitchS, tPitch, 18, dt);
             stepCritSpring(rollS, tRoll, 15, dt);
             stepCritSpring(blinkS, tBlink, 36, dt);
-            stepCritSpring(pawChestBlendS, tChestMix, 16, dt);
-            stepCritSpring(pawDartX_S, tDartX, 26, dt);
-            stepCritSpring(pawDartY_S, tDartY, 26, dt);
-            stepCritSpring(pawDartMixS, tDartMix, 28, dt);
+            stepCritSpring(pawChestBlendS, tChestMix, swatJob ? 26 : 16, dt);
+            stepCritSpring(pawDartX_S, tDartX, 38, dt);
+            stepCritSpring(pawDartY_S, tDartY, 38, dt);
+            stepCritSpring(pawDartMixS, tDartMix, 40, dt);
+            stepCritSpring(pawLeadSideS, tLeadSide, 34, dt);
             stepCritSpring(tailWagS, tTailWag, 12, dt);
           };
 
@@ -1366,7 +1344,6 @@ const initial = copy[locale];
 
             const distToFace = Math.hypot(pt.x - 220, pt.y - 148);
 
-            // 1. Sudden rapid flick -> dive smoothly into tunnel
             if (speed > 1250 && distToFace < 330 && state !== 'hiding') {
               startleHide();
               return;
@@ -1376,7 +1353,6 @@ const initial = copy[locale];
               return;
             }
 
-            // 2. High cursor -> tall alert periscope lookout
             const inPeriscopeZone = pt.y < 94 && Math.abs(pt.x - 220) < 180;
             if (inPeriscopeZone) {
               if (state !== 'periscope') {
@@ -1388,7 +1364,6 @@ const initial = copy[locale];
               setHint(getStrings().idleHint);
             }
 
-            // 3. Gentle close linger near rim/snout -> pounce!
             if (!inPeriscopeZone && speed < 460 && distToFace < 114 && now - lastSwatEnd > 750) {
               executePounce(pt.x, pt.y, false);
             }
@@ -1431,7 +1406,6 @@ const initial = copy[locale];
             }
           };
 
-          // Re-render immediately if page theme toggles while paused or static
           const themeObserver = new MutationObserver(() => renderScene());
           themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
