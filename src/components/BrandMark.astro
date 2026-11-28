@@ -31,7 +31,12 @@ const eyeD =
   width={size}
   height={size}
   aria-hidden="true"
-  class:list={['stoat-mark shrink-0 overflow-visible', interactive && 'stoat-interactive', className]}
+  data-hero-stoat={interactive ? '' : undefined}
+  class:list={[
+    'stoat-mark shrink-0 overflow-visible',
+    interactive && 'stoat-interactive cursor-pointer select-none',
+    className,
+  ]}
 >
   {variant === 'mono' ? (
     <>
@@ -42,18 +47,26 @@ const eyeD =
         </mask>
       </defs>
       <g class="stoat-body" mask={`url(#${maskId})`} fill="currentColor">
-        <path d={frontPawD} />
         <path d={mainSilhouetteD} />
+        <g class="stoat-front-paw">
+          <path d={frontPawD} />
+        </g>
       </g>
     </>
   ) : (
     <g class="stoat-body">
-      <path d={frontPawD} class="stoat-outline" fill="#ffb37f" />
       <path d={mainSilhouetteD} class="stoat-outline" fill="#ffb37f" />
-      <path d={neckChestD} fill="#f7ecca" />
       <path d={backStripeD} fill="#f7ecca" />
-      <path d={throatCreamD} fill="#f7ecca" />
-      <path d={tailHighlightD} fill="#f7ecca" />
+      <g class="stoat-chest">
+        <path d={neckChestD} fill="#f7ecca" />
+        <path d={throatCreamD} fill="#f7ecca" />
+      </g>
+      <g class="stoat-tail">
+        <path d={tailHighlightD} fill="#f7ecca" />
+      </g>
+      <g class="stoat-front-paw">
+        <path d={frontPawD} class="stoat-outline" fill="#ffb37f" />
+      </g>
       <path class="stoat-eye" d={eyeD} fill="#002a49" />
     </g>
   )}
@@ -76,7 +89,19 @@ const eyeD =
   }
 
   .stoat-body {
-    transform-origin: 185px 320px;
+    transform-origin: 235px 315px;
+  }
+
+  .stoat-front-paw {
+    transform-origin: 128px 246px;
+  }
+
+  .stoat-chest {
+    transform-origin: 150px 215px;
+  }
+
+  .stoat-tail {
+    transform-origin: 225px 325px;
   }
 
   .stoat-eye {
@@ -85,27 +110,250 @@ const eyeD =
   }
 
   @keyframes theaver-stoat-blink {
-    0%, 92%, 100% {
+    0%, 91%, 100% {
       transform: scaleY(1);
     }
-    95% {
+    94% {
       transform: scaleY(0.12);
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .stoat-body {
-      transition: transform 260ms var(--ease-out-expo, ease-out);
+    .stoat-mark {
+      --stoat-spring: linear(
+        0,
+        0.018 0.6%,
+        0.07 1.2%,
+        0.25 2.5%,
+        0.92 6.2%,
+        1.18 8.4%,
+        1.24 9.8%,
+        1.18 11.5%,
+        0.96 16.2%,
+        0.92 18.5%,
+        0.99 24%,
+        1.03 28%,
+        0.995 36%,
+        1
+      );
     }
 
-    .stoat-interactive:hover .stoat-body,
-    .brand-logo-link:hover .stoat-body,
-    .brand-logo-link:focus-visible .stoat-body {
-      transform: translate3d(0, -4px, 0) rotate(-3deg);
+    .stoat-mark:not([data-hero-bound="1"]) .stoat-body {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition-timing-function: var(--stoat-spring);
     }
 
-    .stoat-interactive .stoat-eye {
+    .stoat-mark:not([data-hero-bound="1"]) .stoat-front-paw {
+      transition: transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) 25ms;
+      transition-timing-function: var(--stoat-spring);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]) .stoat-chest {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition-timing-function: var(--stoat-spring);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]) .stoat-tail {
+      transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) 35ms;
+      transition-timing-function: var(--stoat-spring);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]) .stoat-eye {
+      transition: transform 0.22s ease-out;
+    }
+
+    @supports not (animation-timing-function: linear(0, 1)) {
+      .stoat-mark:not([data-hero-bound="1"]) .stoat-body,
+      .stoat-mark:not([data-hero-bound="1"]) .stoat-front-paw,
+      .stoat-mark:not([data-hero-bound="1"]) .stoat-chest,
+      .stoat-mark:not([data-hero-bound="1"]) .stoat-tail {
+        transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]).stoat-interactive:hover .stoat-body,
+    .brand-logo-link:hover .stoat-mark .stoat-body,
+    .brand-logo-link:focus-visible .stoat-mark .stoat-body {
+      transform: translate3d(0, -1.5px, 0) rotate(-3deg) scaleY(1.02) scaleX(0.985);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]).stoat-interactive:hover .stoat-front-paw,
+    .brand-logo-link:hover .stoat-mark .stoat-front-paw,
+    .brand-logo-link:focus-visible .stoat-mark .stoat-front-paw {
+      transform: translate3d(-3px, -10px, 0) rotate(-13deg);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]).stoat-interactive:hover .stoat-chest,
+    .brand-logo-link:hover .stoat-mark .stoat-chest,
+    .brand-logo-link:focus-visible .stoat-mark .stoat-chest {
+      transform: translate3d(-1.5px, -2px, 0) scaleY(1.02);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]).stoat-interactive:hover .stoat-tail,
+    .brand-logo-link:hover .stoat-mark .stoat-tail,
+    .brand-logo-link:focus-visible .stoat-mark .stoat-tail {
+      transform: rotate(3.5deg) translate3d(2px, -2px, 0);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]).stoat-interactive:hover .stoat-eye,
+    .brand-logo-link:hover .stoat-mark .stoat-eye,
+    .brand-logo-link:focus-visible .stoat-mark .stoat-eye {
+      transform: scaleY(0.76);
+    }
+
+    .stoat-mark:not([data-hero-bound="1"]).stoat-interactive .stoat-eye {
       animation: theaver-stoat-blink 6s ease-in-out infinite;
     }
   }
 </style>
+
+<script>
+  import gsap from 'gsap';
+
+  function initHeroStoats() {
+    document.querySelectorAll<SVGSVGElement>('svg[data-hero-stoat]').forEach((svg) => {
+      if (svg.dataset.heroBound === '1') return;
+
+      const body = svg.querySelector<SVGGElement>('.stoat-body');
+      const paw = svg.querySelector<SVGGElement>('.stoat-front-paw');
+      const chest = svg.querySelector<SVGGElement>('.stoat-chest');
+      const tail = svg.querySelector<SVGGElement>('.stoat-tail');
+      const eye = svg.querySelector<SVGPathElement>('.stoat-eye');
+      if (!body || !paw || !chest || !tail || !eye) return;
+
+      svg.dataset.heroBound = '1';
+
+      const mm = gsap.matchMedia();
+
+      mm.add(
+        {
+          motion: '(prefers-reduced-motion: no-preference)',
+          reduced: '(prefers-reduced-motion: reduce)',
+        },
+        (context) => {
+          const reduced = Boolean(context.conditions?.reduced);
+          gsap.set([body, paw, chest, tail, eye], { clearProps: 'all' });
+          if (reduced) return;
+
+          gsap.set(body, { svgOrigin: '235 315' });
+          gsap.set(paw, { svgOrigin: '128 246' });
+          gsap.set(chest, { svgOrigin: '150 215' });
+          gsap.set(tail, { svgOrigin: '225 325' });
+          gsap.set(eye, { svgOrigin: '177 100' });
+
+          let jumping = false;
+
+          // Subtle calm breathing on chest + occasional natural double blink
+          const breathTween = gsap.to(chest, {
+            scaleX: 1.018,
+            scaleY: 1.016,
+            duration: 1.9,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          });
+
+          const blinkTl = gsap.timeline({ repeat: -1, repeatDelay: 3.4 });
+          blinkTl
+            .to(eye, { scaleY: 0.12, duration: 0.075, ease: 'power2.in' })
+            .to(eye, { scaleY: 1, duration: 0.1, ease: 'power2.out' })
+            .to(eye, { scaleY: 0.14, duration: 0.065, ease: 'power2.in' }, '+=0.14')
+            .to(eye, { scaleY: 1, duration: 0.1, ease: 'power2.out' });
+
+          const qBodyX = gsap.quickTo(body, 'x', { duration: 0.42, ease: 'power3.out' });
+          const qBodyY = gsap.quickTo(body, 'y', { duration: 0.42, ease: 'power3.out' });
+          const qBodyRot = gsap.quickTo(body, 'rotation', { duration: 0.42, ease: 'power3.out' });
+          const qPawY = gsap.quickTo(paw, 'y', { duration: 0.36, ease: 'power3.out' });
+          const qPawRot = gsap.quickTo(paw, 'rotation', { duration: 0.36, ease: 'power3.out' });
+          const qTailRot = gsap.quickTo(tail, 'rotation', { duration: 0.55, ease: 'power2.out' });
+          const qEyeX = gsap.quickTo(eye, 'x', { duration: 0.2, ease: 'power2.out' });
+          const qEyeY = gsap.quickTo(eye, 'y', { duration: 0.2, ease: 'power2.out' });
+
+          const resetFollow = () => {
+            if (jumping) return;
+            qBodyX(0);
+            qBodyY(0);
+            qBodyRot(0);
+            qPawY(0);
+            qPawRot(0);
+            qTailRot(0);
+            qEyeX(0);
+            qEyeY(0);
+          };
+
+          const handlePointerMove = (e: PointerEvent) => {
+            if (!svg.isConnected) {
+              mm.revert();
+              return;
+            }
+            if (jumping) return;
+            const r = svg.getBoundingClientRect();
+            const cx = r.left + r.width * 0.5;
+            const cy = r.top + r.height * 0.5;
+            const dx = e.clientX - cx;
+            const dy = e.clientY - cy;
+            const d = Math.hypot(dx, dy);
+
+            if (d > 260) {
+              resetFollow();
+              return;
+            }
+
+            const falloff = 1 - d / 260;
+            const nx = gsap.utils.clamp(-1, 1, dx / 180) * falloff;
+            const ny = gsap.utils.clamp(-1, 1, dy / 180) * falloff;
+
+            qBodyX(nx * 3.5);
+            qBodyY(ny * 2.0 - falloff * 1.5);
+            qBodyRot(nx * 6);
+            qPawY(-falloff * 9 + ny * 3);
+            qPawRot(-falloff * 14 + nx * 4);
+            qTailRot(-nx * 5);
+            qEyeX(nx * 3.5);
+            qEyeY(ny * 2.5);
+          };
+
+          const handleHop = () => {
+            if (jumping) return;
+            jumping = true;
+            svg.dataset.heroHop = '1';
+
+            const hopTl = gsap.timeline({
+              onComplete: () => {
+                jumping = false;
+                delete svg.dataset.heroHop;
+              },
+            });
+
+            hopTl
+              .to(body, { y: 8, scaleY: 0.9, scaleX: 1.07, rotation: 2, duration: 0.09, ease: 'power2.in' }, 0)
+              .to(paw, { y: 4, rotation: 6, duration: 0.09 }, 0)
+              .to(tail, { rotation: 6, duration: 0.09 }, 0)
+              .to(body, { y: -26, scaleY: 1.06, scaleX: 0.95, rotation: -9, duration: 0.18, ease: 'power2.out' })
+              .to(paw, { y: -14, rotation: -20, duration: 0.18, ease: 'power2.out' }, '<')
+              .to(tail, { rotation: -8, duration: 0.2, ease: 'power2.out' }, '<')
+              .to(body, { y: 0, scaleY: 1, scaleX: 1, rotation: 0, duration: 0.28, ease: 'back.out(1.7)' })
+              .to(paw, { y: 0, rotation: 0, duration: 0.3, ease: 'back.out(1.6)' }, '<0.04')
+              .to(tail, { rotation: 0, duration: 0.34, ease: 'elastic.out(1, 0.5)' }, '<0.06');
+          };
+
+          const scope = svg.closest('section') || document;
+          scope.addEventListener('pointermove', handlePointerMove as EventListener);
+          scope.addEventListener('pointerleave', resetFollow);
+          svg.addEventListener('click', handleHop);
+
+          return () => {
+            breathTween.kill();
+            blinkTl.kill();
+            scope.removeEventListener('pointermove', handlePointerMove as EventListener);
+            scope.removeEventListener('pointerleave', resetFollow);
+            svg.removeEventListener('click', handleHop);
+          };
+        },
+      );
+    });
+  }
+
+  initHeroStoats();
+  document.addEventListener('astro:page-load', initHeroStoats);
+</script>
