@@ -64,6 +64,8 @@ Full chat suite includes `/api/chats/saved*`, `/api/chats/invite/:code`, `/api/c
 <ApiEndpoint method="GET" path="/api/calls/ice-servers" auth="JWT" />
 <ApiEndpoint method="POST" path="/api/calls/start" auth="JWT" />
 <ApiEndpoint method="GET" path="/api/app/check-update" auth="Public" />
+<ApiEndpoint method="GET" path="/api/resolve/:handle" auth="JWT" />
 <ApiEndpoint method="GET" path="/api/public/releases" auth="Public" />
-<ApiEndpoint method="GET" path="/api/public/preview/:kind/:target" auth="Public" />
+<ApiEndpoint method="GET" path="/api/public/resolve/:kind/:target" auth="Public" />
+<ApiEndpoint method="GET" path="/api/public/resolve/post/:handle/:postId" auth="Public" />
 <ApiEndpoint method="GET" path="/api/public/avatar/:kind/:target" auth="Public" />

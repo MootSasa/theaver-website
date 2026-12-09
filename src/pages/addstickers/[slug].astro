@@ -1,12 +1,12 @@
 ---
 import PreviewCardPage from '../../components/pages/PreviewCardPage.astro';
-import { detectRequestLocale, fetchPublicPreview } from '../../lib/preview';
+import { detectRequestLocale, fetchPublicResolve } from '../../lib/preview';
 
 export const prerender = false;
 
 const slug = Astro.params.slug || '';
 const locale = detectRequestLocale(Astro.request);
-const result = await fetchPublicPreview('channel', slug);
+const result = await fetchPublicResolve('sticker', slug);
 
 if (result.status === 'not_found') {
   Astro.response.status = 404;
@@ -15,4 +15,4 @@ if (result.status === 'not_found') {
 }
 ---
 
-<PreviewCardPage kind="channel" target={slug} locale={locale} result={result} />
+<PreviewCardPage kind="sticker" target={slug} locale={locale} result={result} />

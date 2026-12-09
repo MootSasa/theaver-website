@@ -1,0 +1,56 @@
+---
+import PreviewCardPage from '../components/pages/PreviewCardPage.astro';
+import NotFoundPage from '../components/pages/NotFoundPage.astro';
+import {
+  appendQueryParams,
+  detectRequestLocale,
+  fetchPublicResolve,
+} from '../lib/preview';
+
+export const prerender = false;
+
+const rawTarget = (Astro.params.target || '').trim();
+const locale = detectRequestLocale(Astro.request);
+
+let mode: 'handle' | 'invite' | 'not_found' = 'not_found';
+let cleanTarget = '';
+if (rawTarget.startsWith('@') && rawTarget.length > 1) {
+  mode = 'handle';
+  cleanTarget = rawTarget.slice(1);
+} else if (rawTarget.startsWith('+') && rawTarget.length > 1) {
+  mode = 'invite';
+  cleanTarget = rawTarget.slice(1);
+}
+
+let result: Awaited<ReturnType<typeof fetchPublicResolve>> | null = null;
+if (mode === 'handle') {
+  result = await fetchPublicResolve('handle', cleanTarget);
+  if (result.status === 'ok') {
+    result.data.deep_link = appendQueryParams(result.data.deep_link, Astro.url, ['start', 'startapp']);
+    result.data.web_url = appendQueryParams(result.data.web_url, Astro.url, ['start', 'startapp']);
+  }
+} else if (mode === 'invite') {
+  result = await fetchPublicResolve('invite', cleanTarget);
+}
+
+if (mode === 'not_found') {
+  Astro.response.status = 404;
+} else if (result?.status === 'gone') {
+  Astro.response.status = 410;
+} else if (result?.status === 'not_found') {
+  Astro.response.status = 404;
+} else if (result?.status === 'error') {
+  Astro.response.status = 502;
+}
+---
+
+{mode === 'not_found' ? (
+  <NotFoundPage locale={locale} />
+) : (
+  <PreviewCardPage
+    kind={mode}
+    target={rawTarget}
+    locale={locale}
+    result={result!}
+  />
+)}

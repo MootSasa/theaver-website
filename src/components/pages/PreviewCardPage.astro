@@ -24,11 +24,20 @@ const copy = locale === 'ru'
       downloadApp: 'Скачать Theaver',
       botBadge: 'Бот',
       channelBadge: 'Канал',
+      postBadge: 'Публикация',
       groupBadge: 'Группа',
       communityBadge: 'Сообщество',
       userBadge: 'Профиль',
+      themeBadge: 'Тема оформления',
+      stickerBadge: 'Набор стикеров',
+      emojiBadge: 'Набор эмодзи',
+      invoiceBadge: 'Счёт THV',
+      campaignBadge: 'Событие',
+      qrLoginBadge: 'Вход в аккаунт',
       members: (n: number) => `${n.toLocaleString('ru-RU')} участников`,
       subscribers: (n: number) => `${n.toLocaleString('ru-RU')} подписчиков`,
+      itemsCount: (n: number) => `${n.toLocaleString('ru-RU')} шт.`,
+      viewsCount: (n: number) => `${n.toLocaleString('ru-RU')} просмотров`,
       approvalNote: 'Присоединение требует одобрения администратора',
       notFoundTitle: 'Ссылка не найдена',
       notFoundBody: 'Такого пользователя, канала или приглашения нет — возможно, ссылку уже удалили.',
@@ -42,11 +51,20 @@ const copy = locale === 'ru'
       downloadApp: 'Download Theaver',
       botBadge: 'Bot',
       channelBadge: 'Channel',
+      postBadge: 'Post',
       groupBadge: 'Group',
       communityBadge: 'Community',
       userBadge: 'Profile',
+      themeBadge: 'Theme',
+      stickerBadge: 'Sticker Pack',
+      emojiBadge: 'Emoji Pack',
+      invoiceBadge: 'THV Invoice',
+      campaignBadge: 'Campaign',
+      qrLoginBadge: 'Sign in',
       members: (n: number) => `${n.toLocaleString('en-US')} members`,
       subscribers: (n: number) => `${n.toLocaleString('en-US')} subscribers`,
+      itemsCount: (n: number) => `${n.toLocaleString('en-US')} items`,
+      viewsCount: (n: number) => `${n.toLocaleString('en-US')} views`,
       approvalNote: 'Join request requires admin approval',
       notFoundTitle: 'Link not found',
       notFoundBody: 'This user, public channel, or invite does not exist or is no longer available.',
@@ -65,14 +83,15 @@ const pageTitle = data
     : `${copy.notFoundTitle} — Theaver`;
 
 const pageDesc = data
-  ? data.description || (data.username ? `@${data.username} on Theaver` : 'Open in Theaver Messenger')
+  ? data.description || data.post_text || (data.username ? `@${data.username} on Theaver` : 'Open in Theaver Messenger')
   : result.status === 'gone'
     ? copy.expiredBody
     : copy.notFoundBody;
 
 const ogImage = data?.avatar_url || 'https://theaver.app/og-image.png';
 
-function badgeFor(entityType: string): string {
+function badgeFor(entityType: string, resolvedKind: PreviewKind): string {
+  if (resolvedKind === 'post') return copy.postBadge;
   switch (entityType) {
     case 'bot':
       return copy.botBadge;
@@ -82,6 +101,18 @@ function badgeFor(entityType: string): string {
       return copy.communityBadge;
     case 'group':
       return copy.groupBadge;
+    case 'theme':
+      return copy.themeBadge;
+    case 'sticker_pack':
+      return copy.stickerBadge;
+    case 'emoji_pack':
+      return copy.emojiBadge;
+    case 'invoice':
+      return copy.invoiceBadge;
+    case 'campaign':
+      return copy.campaignBadge;
+    case 'qr_login':
+      return copy.qrLoginBadge;
     default:
       return copy.userBadge;
   }
@@ -99,7 +130,7 @@ function initialsOf(title: string): string {
   title={pageTitle}
   description={pageDesc}
   image={ogImage}
-  noindex={kind === 'invite' || !isOk}
+  noindex={kind === 'invite' || kind === 'invoice' || kind === 'qr_login' || !isOk}
   canonicalPath={currentPath}
 >
   <div class="flex min-h-screen flex-col">
@@ -107,7 +138,7 @@ function initialsOf(title: string): string {
 
     <main class="flex flex-1 items-center justify-center px-4 py-16">
       {data ? (
-        <div class="ink-card w-full max-w-[440px] p-8 text-center">
+        <div class="ink-card w-full max-w-[460px] p-8 text-center">
           <div class="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-raised)]">
             {data.avatar_url ? (
               <img
@@ -125,7 +156,7 @@ function initialsOf(title: string): string {
           </div>
 
           <div class="mt-4 inline-flex items-center gap-1.5 rounded-[var(--radius-chip)] border border-[var(--border-hairline)] bg-[var(--bg-deep)] px-2.5 py-0.5 text-[12px] text-[var(--text-secondary)]">
-            <span>{badgeFor(data.entity_type)}</span>
+            <span>{badgeFor(data.entity_type, data.kind)}</span>
           </div>
 
           <h1 class="mt-3 flex items-center justify-center gap-2 text-[24px] font-semibold text-[var(--text-primary)]">
@@ -135,22 +166,37 @@ function initialsOf(title: string): string {
             )}
           </h1>
 
-          {(data.username || typeof data.member_count === 'number') && (
+          {(data.username || typeof data.member_count === 'number' || typeof data.item_count === 'number' || data.amount_label) && (
             <p class="mt-1.5 font-mono text-[13px] text-[var(--text-muted)] tabular">
               {data.username ? `@${data.username}` : ''}
-              {data.username && typeof data.member_count === 'number' ? ' · ' : ''}
+              {data.username && (typeof data.member_count === 'number' || typeof data.item_count === 'number' || data.amount_label) ? ' · ' : ''}
               {typeof data.member_count === 'number'
                 ? data.entity_type === 'channel'
                   ? copy.subscribers(data.member_count)
                   : copy.members(data.member_count)
-                : ''}
+                : typeof data.item_count === 'number' && data.item_count > 0 && (data.kind === 'sticker' || data.kind === 'emoji')
+                  ? copy.itemsCount(data.item_count)
+                  : data.amount_label || ''}
             </p>
           )}
 
-          {data.description && (
-            <p class="mt-4 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
-              {data.description}
-            </p>
+          {data.kind === 'post' && data.post_text ? (
+            <div class="mt-4 rounded-[var(--radius-card)] border border-[var(--border-hairline)] bg-[var(--bg-deep)] p-4 text-left">
+              <p class="whitespace-pre-line break-words text-[14.5px] leading-relaxed text-[var(--text-primary)]">
+                {data.post_text}
+              </p>
+              {typeof data.post_views === 'number' && (
+                <p class="mt-2.5 font-mono text-[11.5px] text-[var(--text-muted)] tabular">
+                  {copy.viewsCount(data.post_views)}
+                </p>
+              )}
+            </div>
+          ) : (
+            data.description && (
+              <p class="mt-4 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+                {data.description}
+              </p>
+            )
           )}
 
           {data.requires_approval && (
@@ -160,7 +206,7 @@ function initialsOf(title: string): string {
           )}
 
           <div class="mt-7 flex flex-col gap-2.5">
-            <a href={data.deep_link} class="btn-primary w-full">
+            <a id="theaver-open-app" href={data.deep_link} class="btn-primary w-full">
               <Icon name="message" size={17} />
               <span>{copy.openInApp}</span>
             </a>
@@ -204,3 +250,25 @@ function initialsOf(title: string): string {
     <Footer locale={locale} />
   </div>
 </BaseLayout>
+
+{data?.deep_link && (
+  <script is:inline define:vars={{ deepLink: data.deep_link }}>
+    (() => {
+      if (typeof deepLink !== 'string' || !deepLink.startsWith('theaver://')) return;
+      if (window.location.search.includes('noapp=1')) return;
+      let blurred = false;
+      const onVis = () => { if (document.hidden) blurred = true; };
+      document.addEventListener('visibilitychange', onVis, { once: true });
+      window.setTimeout(() => {
+        if (blurred) return;
+        try {
+          const iframe = document.createElement('iframe');
+          iframe.style.display = 'none';
+          iframe.src = deepLink;
+          document.body.appendChild(iframe);
+          window.setTimeout(() => { iframe.remove(); }, 1200);
+        } catch {}
+      }, 150);
+    })();
+  </script>
+)}
