@@ -14,9 +14,15 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: (page) =>
-        !page.includes('/u/') &&
-        !page.includes('/join/') &&
-        !page.includes('/c/') &&
+        !page.includes('/@') &&
+        !page.includes('/+') &&
+        !page.includes('/addtheme/') &&
+        !page.includes('/addstickers/') &&
+        !page.includes('/addemoji/') &&
+        !page.includes('/invoice/') &&
+        !page.includes('/campaign/') &&
+        !page.includes('/qr-login') &&
+        !page.includes('/.well-known/') &&
         !page.includes('/api/'),
       i18n: {
         defaultLocale: 'en',

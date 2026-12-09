@@ -1,0 +1,18 @@
+---
+import PreviewCardPage from '../../components/pages/PreviewCardPage.astro';
+import { detectRequestLocale, fetchPublicResolve } from '../../lib/preview';
+
+export const prerender = false;
+
+const code = Astro.params.code || '';
+const locale = detectRequestLocale(Astro.request);
+const result = await fetchPublicResolve('theme', code);
+
+if (result.status === 'not_found') {
+  Astro.response.status = 404;
+} else if (result.status === 'error') {
+  Astro.response.status = 502;
+}
+---
+
+<PreviewCardPage kind="theme" target={code} locale={locale} result={result} />

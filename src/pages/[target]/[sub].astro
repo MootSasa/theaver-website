@@ -1,0 +1,59 @@
+---
+import PreviewCardPage from '../../components/pages/PreviewCardPage.astro';
+import NotFoundPage from '../../components/pages/NotFoundPage.astro';
+import {
+  appendQueryParams,
+  detectRequestLocale,
+  fetchPublicResolve,
+  type PreviewKind,
+} from '../../lib/preview';
+
+export const prerender = false;
+
+const rawTarget = (Astro.params.target || '').trim();
+const rawSub = (Astro.params.sub || '').trim();
+const locale = detectRequestLocale(Astro.request);
+
+const isHandleTarget = rawTarget.startsWith('@') && rawTarget.length > 1 && rawSub.length > 0;
+const cleanHandle = isHandleTarget ? rawTarget.slice(1) : '';
+const isNumericPost = /^\d+$/.test(rawSub) && !Astro.url.searchParams.has('startapp');
+
+let kind: PreviewKind = isNumericPost ? 'post' : 'handle';
+let result: Awaited<ReturnType<typeof fetchPublicResolve>> | null = null;
+
+if (isHandleTarget) {
+  if (isNumericPost) {
+    result = await fetchPublicResolve('post', cleanHandle, { sub: rawSub });
+  } else {
+    result = await fetchPublicResolve('handle', cleanHandle);
+    if (result.status === 'ok') {
+      const deep = new URL(result.data.deep_link);
+      deep.searchParams.set('appname', rawSub);
+      result.data.deep_link = appendQueryParams(deep.toString(), Astro.url, ['start', 'startapp']);
+
+      const web = new URL(result.data.web_url);
+      web.pathname = `/@${encodeURIComponent(result.data.username || cleanHandle)}/${encodeURIComponent(rawSub)}`;
+      result.data.web_url = appendQueryParams(web.toString(), Astro.url, ['start', 'startapp']);
+    }
+  }
+}
+
+if (!isHandleTarget) {
+  Astro.response.status = 404;
+} else if (result?.status === 'not_found') {
+  Astro.response.status = 404;
+} else if (result?.status === 'error') {
+  Astro.response.status = 502;
+}
+---
+
+{!isHandleTarget ? (
+  <NotFoundPage locale={locale} />
+) : (
+  <PreviewCardPage
+    kind={kind}
+    target={`${rawTarget}/${rawSub}`}
+    locale={locale}
+    result={result!}
+  />
+)}

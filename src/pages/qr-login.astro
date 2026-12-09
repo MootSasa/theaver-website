@@ -1,0 +1,45 @@
+---
+import PreviewCardPage from '../components/pages/PreviewCardPage.astro';
+import {
+  appendQueryParams,
+  detectRequestLocale,
+  publicWebAppBase,
+  type PreviewFetchResult,
+} from '../lib/preview';
+
+export const prerender = false;
+
+const locale = detectRequestLocale(Astro.request);
+const token = Astro.url.searchParams.get('token')?.trim() || '';
+const deepLink = appendQueryParams('theaver://qr-login', Astro.url, ['token', 'mode']);
+const webUrl = appendQueryParams(`${publicWebAppBase()}/qr-login`, Astro.url, ['token', 'mode']);
+
+const result: PreviewFetchResult = token
+  ? {
+      status: 'ok',
+      data: {
+        ok: true,
+        kind: 'qr_login',
+        entity_type: 'qr_login',
+        title: locale === 'ru' ? 'Вход в Theaver по QR-коду' : 'Sign in to Theaver',
+        username: '',
+        description:
+          locale === 'ru'
+            ? 'Подтвердите вход в уже авторизованном приложении Theaver.'
+            : 'Confirm sign-in inside your authenticated Theaver app.',
+        avatar_url: '',
+        deep_link: deepLink,
+        web_url: webUrl,
+      },
+    }
+  : {
+      status: 'not_found',
+      message: 'Missing QR login token',
+    };
+
+if (result.status === 'not_found') {
+  Astro.response.status = 404;
+}
+---
+
+<PreviewCardPage kind="qr_login" target="qr-login" locale={locale} result={result} />
