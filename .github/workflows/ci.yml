@@ -58,10 +58,11 @@ jobs:
         env:
           DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
           DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
           TARGET_BRANCH: ${{ github.ref_name }}
           EXPECTED_SHA: ${{ github.sha }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+          ssh -i ~/.ssh/deploy_key -p "${DEPLOY_SSH_PORT:-22}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             "${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}" \
             "TARGET_BRANCH='${TARGET_BRANCH}' EXPECTED_SHA='${EXPECTED_SHA}' bash -se" <<'EOF'
           set -euo pipefail
